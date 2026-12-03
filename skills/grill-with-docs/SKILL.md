@@ -24,15 +24,15 @@ Recommend the smallest answer that meets the agreed goals, and name the cost of 
 
 ## Facts are yours, decisions are theirs
 
-Find every fact yourself (code, files, tools, docs); ask the user only for what you cannot look up. When a lookup takes time, hand it to a subagent and keep going: a running lookup is an unsettled prerequisite, so only the questions downstream of it wait. When the user states how something works and the code disagrees, put the contradiction to them as a question.
+Finding facts is your job: ask the user for a fact only when you cannot look it up. Dispatch a subagent for each environment lookup (code, files, tools, docs) a frontier question needs, and ask the rest of the frontier meanwhile: a running lookup is an unsettled prerequisite, so only the questions downstream of it wait. When the user states how something works and the code disagrees, put the contradiction to them as a question. Every decision, however well the facts point to one answer, goes to the user: put it to them and wait.
 
 ## Rounds
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are settled: the questions you can ask now without guessing at answers you have not heard. A question that depends on another question still open in this round belongs to a later round.
 
 1. Compute the frontier.
-2. Ask the whole frontier as menus (format below). Ask discovery questions in the same round as open questions.
-3. Wait for the answers. Record each decision as it lands: in `.scratch/<task>/progress.md` when running under lyc-mode, in `GLOSSARY.md` when it resolves a term, and as an ADR offer when it meets the ADR test in `../domain-modeling/SKILL.md`.
+2. Ask the whole frontier as menus (format below). Ask discovery questions as open text questions in the same round as the menus.
+3. Wait for the answers. Record each decision as it lands in `.scratch/<task>/progress.md` when running under lyc-mode; terms and ADRs follow domain-modeling.
 4. Recompute the frontier from the new answers and start the next round.
 
 A round is done when every frontier question has an answer and every answer is recorded.
@@ -41,6 +41,7 @@ A round is done when every frontier question has an answer and every answer is r
 
 Put each decision to the user as a menu: `AskUserQuestion` where the tool exists (up to four questions per call; send several calls for a wider frontier).
 
+- Each question carries the **facts and provenance** behind it.
 - **Recommended option first**, its label marked `(Recommended)`.
 - Each option's description states its **trade-off**: what it costs and what it changes in behavior, scope, or risk. A description that only restates the label is incomplete.
 - Two to four options per question; the user can always type their own answer.

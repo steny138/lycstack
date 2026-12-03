@@ -1,6 +1,6 @@
 ---
 name: domain-modeling
-description: Build and sharpen a project's domain model: challenge terms, probe edge cases, and keep GLOSSARY.md and ADRs current as decisions crystallise.
+description: "Build and sharpen a project's domain model: challenge terms, probe edge cases, and keep GLOSSARY.md and ADRs current as decisions crystallise."
 disable-model-invocation: true
 ---
 

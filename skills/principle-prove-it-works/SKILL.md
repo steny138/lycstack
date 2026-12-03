@@ -1,6 +1,6 @@
 ---
 name: principle-prove-it-works
-description: Apply before declaring a task done; verify against the real artifact, not a proxy.
+description: Back every claim of done with an observation of the real artifact, never a proxy.
 disable-model-invocation: true
 ---
 

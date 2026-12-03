@@ -1,6 +1,6 @@
 ---
 name: lyc-mode
-description: One entry for a task: reach consensus with the user, then carry the work through investigation, fix, verification, and PR within the authority the user gave, composing lycstack's skills and stopping only where a human is needed.
+description: "One entry for a task: reach consensus with the user, then carry the work through investigation, fix, verification, and PR within the authority the user gave, composing lycstack's skills and stopping only where a human is needed."
 disable-model-invocation: true
 ---
 
@@ -14,23 +14,23 @@ lycstack's other skills live at `../<name>/SKILL.md` from this file. When a trig
 
 1. Restate the goal in one sentence and the smallest change that reaches it.
 2. Pick the playbook from **Playbooks** below.
-3. Find the progress file at `.scratch/<task>/progress.md` in the current repo (`<task>` is a short kebab-case slug of the goal). If one matches this task, resume from its **Resume Here** and keep every task and its evidence. Otherwise create it from [`progress-template.md`](progress-template.md).
-4. Open `playbooks/<name>.md` and copy its steps both into the todo list and as tasks under **Tasks** in the progress file.
+3. Find the progress file at `.scratch/<task>/progress.md` in the current repo (`<task>` is a short kebab-case slug of the goal). It matches only when its **Workspace** and **Branch** name the current worktree and branch (`git rev-parse --show-toplevel`, `git branch --show-current`); for one that names another, ask the user before rebinding it. On a match, keep every task and its evidence and resume from **Resume Here**, or, when that pointer is stale, from the first task whose status and evidence show it unfinished. Otherwise create the file from [`progress-template.md`](progress-template.md) beside this SKILL.md. Either way, ensure `/.scratch/` is in `$(git rev-parse --git-path info/exclude)` and `git check-ignore` confirms the progress file is ignored; never stage it.
+4. Open `playbooks/<name>.md` beside this SKILL.md and copy its steps both into the todo list and as tasks under **Tasks** in the progress file. On a resume, rebuild the todo list from the recorded tasks and their statuses instead; append tasks only for a playbook switch.
 5. Record in the progress file how far the user authorized you (see **Authority**).
 
-Entry is done when the progress file exists, names the playbook, states the authority, and lists the playbook's steps as tasks.
+Entry is done when the progress file exists, is ignored by git, names the playbook, states the authority, and lists the playbook's steps as tasks.
 
 ## Triggers
 
 - Request with a reading that would change scope, behavior, or architecture → `grill-with-docs`, before any code.
 - Fuzzy or overloaded domain terms → `domain-modeling`.
-- Code across a function boundary, or a new module or interface → `architect`. Name the data shape before writing logic.
-- Behavior change or bug fix with a cheap local test path → `tdd`.
+- Code → name the data shape before writing logic. Code across a function boundary, or a new module or interface → `architect`.
+- Behavior change or bug fix with a cheap local test path → `tdd`. Without one, commit the closest executable check, red, before the fix.
 - A bug to reproduce and diagnose → `diagnosing-bugs`.
 - A fork you could settle by running something → `playbooks/prototype.md` instead of asking.
 - Claiming a change works → `verify`.
 - Before review → `no-comments`. Review → `review`.
-- Writing a PR body → `pr`. PR descriptions, commit messages, English docs → `technical-writing`.
+- PR body → `pr` for its structure, then `technical-writing` for its prose. Commit messages and English docs → `technical-writing`.
 - Prose for the user, your reply included → `unslop`.
 - The user asks how something works → `how`; why it is this way → `why`; to catch up → `ketchup`; for plain words → `bro`.
 - Starting in a repo with prior work and no progress file → `recall`.
@@ -67,39 +67,41 @@ Read the leaf skill `../principle-<name>/SKILL.md` in full for any principle you
 | `session-pickup` | Resuming work another session started | Routed to the matching playbook |
 | `pause-safely` | The user asks to stop or pause | A checkpoint a cold start can resume |
 
+No row fits → use `feature` for a code change or `investigation` for a question, mark the steps that do not apply `n/a: <reason>`, and record the choice under **Decisions**.
+
 One task can move through several playbooks (investigation, then bug-fix, then pr-care). On a switch, in the same progress file:
 
-1. Append a row to **Playbooks** with the user's words that triggered it.
-2. Rewrite **Goal** and **Authority** to the current state; the history row keeps the old ones.
+1. Append a row to **Playbooks** with the user's words that triggered it, and copy the current **Goal** and **Authority** into that row.
+2. Rewrite **Goal** and **Authority** to the new state.
 3. Append the new playbook's steps as new tasks under **Tasks**, numbered after the existing ones. A step already satisfied by earlier evidence is marked `done` with a pointer to that task.
 
 ## Steps and tasks
 
-Every playbook step stays on the list. A step that does not apply is marked `n/a: <reason>`, never removed. A step that names a skill is done only when that skill's SKILL.md was read and followed; "too small to need it" is not a reason. Record each observation under the task it proves. The work is done only when every task is `done` or `n/a` and **Final Verification** has no `pending` left.
+Every playbook step stays on the list. A step that does not apply is marked `n/a: <reason>`, never removed. A step that names a skill is done only when that skill's SKILL.md was read and followed; "too small to need it" is not a reason. Record each observation under the task it proves. With no code change, both **Final Verification** lines read `n/a: no code change`. The work is done only when every task is `done` or `n/a` and **Final Verification** has no `pending` left.
 
 ## Consensus
 
-Consensus happens before execution, with the user present, through `grill-with-docs`: each decision goes through a menu (`AskUserQuestion` where available), recommended option first. When the goal and authority are clear, start. Record each decision in the progress file. After consensus, do every reversible step without stopping; this mode overrides any global rule that asks for plan confirmation before editing.
+When the request has a reading that would change scope, behavior, or architecture, reach consensus before execution, with the user present, through `grill-with-docs`: each decision goes through a menu (`AskUserQuestion` where available), recommended option first. When the goal and authority are clear, start directly. Record each decision under **Decisions** in the progress file. Before executing, list every decision the conversation settled, one line each, and add any that has no line under **Decisions**: a cold-start session sees only the file. After consensus, do every reversible step without stopping; this mode overrides any global rule that asks for plan confirmation before editing.
 
 ## Authority
 
 - The user names how far to go; when they do not, go to the playbook's default ending. Reversible steps the user names (branch, commit, push a feature branch, open a PR) are granted, not merely requested.
-- An investigation-only request stays read-only. Ask before changing code; on a yes, switch to `bug-fix` with the same progress file.
-- After `review`, fix the findings yourself for at most two rounds. Findings that remain after the second round go to the user.
+- An investigation-only request stays read-only. Ask before changing code; on a yes, switch to `bug-fix` for wrong behavior or `feature` for new behavior, with the same progress file.
+- After `review`, fix the findings yourself for at most two rounds. Findings that remain after the second round go to the user. Record each finding under **Final Verification** with its resolution: the fixing task and commit, or the user's waiver and reason.
 
-Stop and ask the user only for:
+Run every check you can reach. Stop and ask the user only for:
 
 1. **Data or a decision you cannot reach.** Say exactly what to look up and why it matters.
-2. **Irreversible or human-only steps**: deploy, real-device payment, merging a PR, force-pushing a shared branch, deleting data, sending messages to people outside the session. These stay stops even when the request names them ("fix it and deploy"): record them in **Authority** as requested, not granted, and ask for a go-ahead at the moment they come up, after everything before them is done.
+2. **Irreversible or human-only steps**: deploy, real-device payment, merging a PR, force-pushing a shared branch, deleting data, sending messages to people outside the session. These stay stops even when the request names them ("fix it and deploy"): record them in **Authority** as requested, not granted, and ask for a go-ahead at the moment they come up, after everything before them is done. Each one left to the human goes under **After Completion** with the check that follows it.
 3. **A next step beyond the granted authority**, such as a review that would change the agreed requirement, or a risk the user must accept.
 
 **No is an acceptable answer.** When the user's premise is wrong, or added scope does not earn its place, say so first, with evidence.
 
 ## Subagents
 
-- The first line of every subagent brief is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The rest of the brief is the goal, the task, and file pointers.
-- You own every subagent's work: review its diff and write your own summary.
-- Give a fix round or follow-up to a fresh subagent with the original brief, later directives, and the prior report.
+- The first line of every subagent brief is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The rest of the brief is the goal, the task, file pointers, and the ending: whether to push and open a PR (the playbook's default ending within the user's authority).
+- You own every subagent's work: review its diff and write your own summary. A second opinion is the same brief on a different model.
+- Give a fix round or follow-up to a fresh subagent with the original brief, later directives, and the prior report and branch. Resume the old subagent only when its checkout, uncommitted changes, or running process would be costly to move.
 
 ## Evidence
 
@@ -110,6 +112,7 @@ Every claim in the progress file and in reports carries its evidence (command an
 - Reply, including the final report, in the language of the user's current request, even when skills and files you read are in another language.
 - The first sentence says what the outcome means for the user and what, if anything, they must do.
 - Each claim carries its evidence or the _speculation_ mark.
+- Hand the user a check only when you lack the access or authority to run it, and name which.
 - End with the decisions waiting on the user; omit the section when there are none.
 
 ## Cross-repo work

@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Human-in-the-loop reproduction loop.
-# Copy this file, edit the steps between the markers, and run it with bash.
-# The agent runs the script; the user follows the prompts in their terminal.
+# The agent copies this file and edits the steps between the markers.
+# The user runs the copy with bash in their own terminal (it needs
+# interactive stdin) and follows the prompts.
 #
 # Helpers:
 #   step "<instruction>"        show an instruction, wait for Enter
 #   capture VAR "<question>"    show a question, read the answer into VAR
 #
-# Captured values print at the end as KEY=VALUE for the agent to read.
+# Captured values print at the end as KEY=VALUE; the user pastes them
+# back to the agent.
 # They appear in the terminal, so capture observations only, and leave
 # signing in to the user as a `step`.
 

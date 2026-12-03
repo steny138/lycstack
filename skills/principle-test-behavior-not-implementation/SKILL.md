@@ -1,6 +1,6 @@
 ---
 name: principle-test-behavior-not-implementation
-description: Apply when you write, change, or keep a test; assert what the code's users can observe.
+description: Tests assert what the code's users can observe, so they catch broken behavior and survive internal changes.
 disable-model-invocation: true
 ---
 

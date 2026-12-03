@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Write a PR body: a summary visual, before/after evidence, and merge danger.
+description: "Write a PR body: a summary visual, before/after evidence, and merge danger."
 disable-model-invocation: true
 ---
 
@@ -107,6 +107,7 @@ sequenceDiagram
 ```
 
 - The whole block when most of it is new, when omitted context would hide ownership or order, or when the reader needs a copyable target shape.
+- For a visual UI, layout, state comparison, or concept too dense for Mermaid, one focused HTML file: a diagram, an infographic, or a short slide deck, matching the product's colors, type, and components, with real labels and data. Open it for the user, and put a working link or screenshot of it beside the summary text it supports.
 
 ## Evidence
 

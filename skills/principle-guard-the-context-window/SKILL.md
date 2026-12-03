@@ -1,6 +1,6 @@
 ---
 name: principle-guard-the-context-window
-description: Apply when context is filling up: large outputs, long files, repeated reads, or fan-out planning.
+description: Keep the main thread's context lean; route bulk to subagents, cap each phase's scope, and read narrowly.
 disable-model-invocation: true
 ---
 

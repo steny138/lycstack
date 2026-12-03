@@ -1,6 +1,6 @@
 ---
 name: writing-for-agents
-description: Reference for writing documents agents read: skills, AGENTS.md, CLAUDE.md, and docs reached by a pointer.
+description: "Reference for writing documents agents read: skills, AGENTS.md, CLAUDE.md, and docs reached by a pointer."
 disable-model-invocation: true
 ---
 

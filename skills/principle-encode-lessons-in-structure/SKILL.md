@@ -1,6 +1,6 @@
 ---
 name: principle-encode-lessons-in-structure
-description: Apply when you write the same instruction a second time or see a correction recur; encode the rule as structure instead of more text.
+description: Encode a recurring lesson as a check that fails loudly on a violation, not as more instruction text.
 disable-model-invocation: true
 ---
 

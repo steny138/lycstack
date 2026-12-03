@@ -1,6 +1,6 @@
 ---
 name: principle-model-the-domain
-description: Apply when writing stateful logic, or when code branches heavily or repeats a shape assumption across files.
+description: Encode domain rules in data structures such as state machines, typed models, and registries instead of scattered conditionals.
 disable-model-invocation: true
 ---
 
@@ -22,4 +22,4 @@ Keep boring code when the shape is clear, local, and unlikely to grow. Distrust 
 
 When the domain's terms are fuzzy, or the model's shape is a decision worth recording, read `../domain-modeling/SKILL.md` in full and follow it.
 
-Done when each domain rule lives in one structure and no two flags must be kept in sync by hand.
+Done when every rule that branches across sites or grows with features lives in one structure, and no two flags must be kept in sync by hand; local, stable rules may stay as plain code.

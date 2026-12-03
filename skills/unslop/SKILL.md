@@ -22,7 +22,7 @@ Every rule applies to any language unless it is marked _English only_. For Chine
 12. Use "from X to Y" (「從…到…」) only when X and Y sit on a real scale.
 13. No dashes used as dashes: em dash, en dash, a hyphen in their place, or Chinese 「——」. No parentheses in their place either. Use a period or a comma.
 14. A colon goes before a list or an example, never mid-sentence as a connector.
-15. Bold only what the reader must not miss, not every proper noun or acronym.
+15. Leave proper nouns and acronyms in plain text; bold is not a label for names.
 16. No bold label and colon that restates its line ("**Performance:** Performance improved..."). A bold lead-in that ends in a period and adds new detail is fine.
 17. Sentence case headings. _English only._
 18. No decorative emojis.
@@ -31,7 +31,7 @@ Every rule applies to any language unless it is marked _English only_. For Chine
 22. Respond directly, with no praise or agreement opener ("Great question!", 「好問題！」).
 23. Cut filler. "In order to" becomes "to". Delete "it is important to note that", 「值得注意的是」「需要指出的是」.
 24. One hedge at most: "may" (「可能」).
-25. End on specific plans or facts, not a generic conclusion.
+25. When a conclusion is needed, end on a specific fact or plan.
 26. Use the concrete word instead of an abstract metaphor noun. English: substrate, wedge, vector, nexus, primitive, harness, surface, scaffolding, paradigm, ratchet, north star, flywheel. Chinese: 「抓手」「底層邏輯」「閉環」「護城河」「飛輪」.
 27. Say what it does, not how it feels. Name the mechanism or the number. Cut a sentence that could appear unchanged in another project's docs.
 28. One idea per sentence. Split a sentence the reader has to reread.

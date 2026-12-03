@@ -224,3 +224,6 @@ __marimo__/
 
 # Personal design notes (company-internal details; never commit)
 .scratch/
+
+# macOS
+.DS_Store

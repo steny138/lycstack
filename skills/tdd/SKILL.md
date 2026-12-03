@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Test-driven development: red-before-green vertical slices at agreed seams, with failing-before proof.
+description: "Test-driven development: red-before-green vertical slices at agreed seams, with failing-before proof."
 disable-model-invocation: true
 ---
 
@@ -34,11 +34,12 @@ Choose the narrowest seam the codebase already tests at for that code path. When
 2. **Minimal green.** Write only enough code to pass that test; leave future tests and speculative features for later cycles. Rerun it and see it pass. Done when it passes and the nearby existing tests still pass.
 3. **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 4. **Tests encode intended behavior.** When a test disagrees with the code, fix the code. Change a test or weaken an assertion only when the expected behavior has genuinely changed, and state why.
-5. **Refactoring belongs to review** (`../review/SKILL.md`), outside the red → green cycle.
+5. **Regression tests stay focused on the bug**, with no broad fixture churn or unrelated coverage. For a flaky bug, make the test deterministic (pin time, seed randomness) and state the signal it locks down. When the bug exposes a broader class of failures, land the focused test first, then propose sibling coverage.
+6. **Refactoring belongs to review** (`../review/SKILL.md`), outside the red → green cycle.
 
 ## When a failing test is impractical
 
-If the only test path needs broad harness setup, brittle mocks, slow end-to-end infrastructure, production-only state, or large unrelated fixture churn, use the closest executable check instead: a targeted script, a reproduction command, browser automation, a log assertion. It still goes red before the fix and green after. Prefer no new test over a bad one (mostly tests mocks, encodes implementation details, depends on timing or global state).
+If the only test path needs broad harness setup, brittle mocks, slow end-to-end infrastructure, production-only state, vague reproduction steps, or large unrelated fixture churn, use the closest executable check instead: a targeted script, a reproduction command, browser automation, a log assertion. It still goes red before the fix and green after. Prefer no new test over a bad one (mostly tests mocks, encodes implementation details, depends on timing or global state).
 
 ## Report
 

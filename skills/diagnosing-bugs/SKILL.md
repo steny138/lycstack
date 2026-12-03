@@ -1,6 +1,6 @@
 ---
 name: diagnosing-bugs
-description: Diagnosis loop for hard bugs and performance regressions: a tight red loop first, then minimise, hypothesise, instrument, fix.
+description: "Diagnosis loop for hard bugs and performance regressions: a tight red loop first, then minimise, hypothesise, instrument, fix."
 disable-model-invocation: true
 ---
 
@@ -29,7 +29,7 @@ You will show commands, outputs, and captured artifacts. Write `<REDACTED>` in p
 7. **Property / fuzz loop**: for "sometimes wrong output", run 1000 random inputs and look for the failure.
 8. **Bisection harness**: if the bug appeared between two known states (commit, dataset, version), automate "boot at X, check" and `git bisect run` it.
 9. **Differential loop**: the same input through old vs new version (or two configs), diffing outputs.
-10. **Human-in-the-loop script**, last resort, when a human must click: copy `scripts/hitl-loop.template.sh` beside this SKILL.md (`${CLAUDE_SKILL_DIR}/scripts/hitl-loop.template.sh`) to a scratch path, edit its steps, and run it with `bash <copy>`. It prints captured answers as `KEY=VALUE` for you to read.
+10. **Human-in-the-loop script**, last resort, when a human must click: copy `scripts/hitl-loop.template.sh` beside this SKILL.md (`${CLAUDE_SKILL_DIR}/scripts/hitl-loop.template.sh`) to a scratch path and edit its steps. The Bash tool has no interactive stdin, so ask the user to run `bash <copy>` in their own terminal and paste back the `KEY=VALUE` lines it prints.
 
 ### Tighten the loop
 
@@ -80,7 +80,7 @@ Map each probe to one prediction from Phase 3, and change one variable at a time
 
 **Tag every debug log** with a unique prefix such as `[DEBUG-a4f2]`, so cleanup is one grep.
 
-**Performance regressions**: measure, don't log. Establish a baseline (timing harness, `performance.now()`, profiler, query plan), then bisect. Measure first, fix second.
+**Performance regressions**: logs are usually the wrong probe. Establish a baseline measurement first (timing harness, `performance.now()`, profiler, query plan), then bisect; add a targeted log only when it explains a measured result. Measure first, fix second.
 
 ## Phase 5: Fix and regression test
 

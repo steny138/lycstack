@@ -10,7 +10,7 @@ Answer "how does X work?": subsystem architecture, runtime flow, code walkthroug
 
 If the scope is ambiguous, state your reading and explore; the user can redirect.
 
-1. **Explain.** Spawn one read-only subagent (in Claude Code, the Agent tool with an exploring agent type) that explores and explains in one pass. Give it the user's question and this brief:
+1. **Explain.** Spawn one subagent (in Claude Code, the Agent tool with `subagent_type: general-purpose`; the brief's last line keeps it read-only) that explores and explains in one pass. Give it the user's question and this brief:
 
    > You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model, well enough to start working in it confidently. Cite `file:line` for each load-bearing claim. You have read-only access; make no changes.
 

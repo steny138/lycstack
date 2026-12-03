@@ -1,6 +1,6 @@
 ---
 name: principle-fix-root-causes
-description: Apply when debugging; trace each symptom to the first place the system went wrong and fix it there.
+description: Trace each symptom to the first place the system went wrong and fix it there, for every instance of the pattern.
 disable-model-invocation: true
 ---
 

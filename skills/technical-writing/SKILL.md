@@ -1,6 +1,6 @@
 ---
 name: technical-writing
-description: Layered standard for English technical writing (Diátaxis, Google developer style, STE, Global English), for docs, RFCs, readmes, PR descriptions, and commit messages.
+description: "Layered standard for English technical writing: Diátaxis, Google developer style, STE, and Global English."
 disable-model-invocation: true
 ---
 
@@ -66,7 +66,7 @@ One document, one mode. Split and link when a second mode creeps in.
 - Call each thing by one name, everywhere.
 - Use literal words: no idioms, colloquialisms, Latin abbreviations, or metaphors.
 
-## PRs, commits, and code samples
+## PRs and commits
 
 - PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them.
 - A PR body is a briefing a reviewer can read in under a minute. Link agent logs, SHA lists, and metric tables instead of pasting them.
