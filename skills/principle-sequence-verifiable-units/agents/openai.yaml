@@ -1,0 +1,3 @@
+interface:
+  display_name: "principle-sequence-verifiable-units"
+  short_description: "Small units, each checked green before the next"

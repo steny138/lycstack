@@ -12,12 +12,13 @@ Hand-off record for agents. Update it at each task completion, playbook switch, 
 
 ## Decisions
 
-- <decision> — <reason, or the user's answer>
+- <decision> — <reason, or the user's answer; the principle that shaped it, if any>
 
 ## Tasks
 
 ### 1. <Playbook step or task> (<pending | in-progress | done | blocked | n/a: reason>)
 
+- Skills read: <`skills/<name>/SKILL.md` files read for this task, or none>
 - Evidence: `<command or query>` → <observed result> (<path to saved output, if any>)
 
 ## Final Verification

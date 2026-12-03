@@ -1,0 +1,3 @@
+interface:
+  display_name: "principle-guard-the-context-window"
+  short_description: "Route bulk to subagents; keep summaries"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "principle-attack-the-premise"
+  short_description: "Test the shared premise after repeated failed fixes"

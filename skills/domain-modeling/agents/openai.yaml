@@ -1,0 +1,3 @@
+interface:
+  display_name: "domain-modeling"
+  short_description: "Sharpen domain terms; keep glossary and ADRs"

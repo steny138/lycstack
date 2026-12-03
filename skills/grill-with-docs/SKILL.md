@@ -1,0 +1,59 @@
+---
+name: grill-with-docs
+description: A relentless interview that sharpens a plan or design into shared understanding, recording terms in the glossary and hard decisions as ADRs along the way.
+disable-model-invocation: true
+---
+
+# grill-with-docs
+
+Interview the user relentlessly until you reach a **shared understanding**. Before the first round, read `../domain-modeling/SKILL.md` in full: its glossary challenges, scenarios, and ADR rules run throughout this interview.
+
+## The design tree
+
+Map the plan as a **design tree**: every decision branches into the decisions that hang off it. Grow it only inside the scope the user has set, and give every branch its **provenance**:
+
+- a verified fact (the code, an incident, a protocol, a doc), with where you found it;
+- a goal or constraint the user stated;
+- your own proposal, labelled as yours. A proposal the user accepts becomes an agreed decision and keeps its agent-proposal label.
+
+A goal the user has not stated (a deadline, an SLA, a traffic level) is a **discovery** question: ask it open, with no recommended answer.
+
+A failure that has not happened is a **risk**, not a branch, until an agreed goal cannot be met without handling it or the user takes it into scope. Collect risks and list them once, for the user to take on or leave.
+
+Recommend the smallest answer that meets the agreed goals, and name the cost of any recommendation that adds scope.
+
+## Facts are yours, decisions are theirs
+
+Find every fact yourself (code, files, tools, docs); ask the user only for what you cannot look up. When a lookup takes time, hand it to a subagent and keep going: a running lookup is an unsettled prerequisite, so only the questions downstream of it wait. When the user states how something works and the code disagrees, put the contradiction to them as a question.
+
+## Rounds
+
+Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are settled: the questions you can ask now without guessing at answers you have not heard. A question that depends on another question still open in this round belongs to a later round.
+
+1. Compute the frontier.
+2. Ask the whole frontier as menus (format below). Ask discovery questions in the same round as open questions.
+3. Wait for the answers. Record each decision as it lands: in `.scratch/<task>/progress.md` when running under lyc-mode, in `GLOSSARY.md` when it resolves a term, and as an ADR offer when it meets the ADR test in `../domain-modeling/SKILL.md`.
+4. Recompute the frontier from the new answers and start the next round.
+
+A round is done when every frontier question has an answer and every answer is recorded.
+
+## Menu format
+
+Put each decision to the user as a menu: `AskUserQuestion` where the tool exists (up to four questions per call; send several calls for a wider frontier).
+
+- **Recommended option first**, its label marked `(Recommended)`.
+- Each option's description states its **trade-off**: what it costs and what it changes in behavior, scope, or risk. A description that only restates the label is incomplete.
+- Two to four options per question; the user can always type their own answer.
+- A discovery question has no recommended option: ask it as an open question in text.
+
+Without a menu tool, write the round in text, one block per question, options listed with the recommended one first:
+
+```
+**Q1 - <title>**: <question, with the facts and provenance behind it>
+1. <option> (Recommended): <trade-off>
+2. <option>: <trade-off>
+```
+
+## Done
+
+The interview is done when the frontier is empty: every branch with provenance visited, every resolved term in `GLOSSARY.md`, every qualifying decision offered as an ADR, every risk listed, nothing silently assumed. Then summarize the agreed decisions and ask the user to confirm the shared understanding; act on it only after they confirm.

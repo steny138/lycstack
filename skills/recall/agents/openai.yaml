@@ -1,0 +1,3 @@
+interface:
+  display_name: "recall"
+  short_description: "Rebuild recent working context into a brief"

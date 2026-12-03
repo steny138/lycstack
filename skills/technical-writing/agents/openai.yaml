@@ -1,0 +1,3 @@
+interface:
+  display_name: "technical-writing"
+  short_description: "Standard for English docs, PRs, and commits"
