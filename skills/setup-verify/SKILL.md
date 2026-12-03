@@ -40,7 +40,7 @@ Show the draft `pack.md` (shape: [pack-template.md](pack-template.md)), the file
 
 ## 4. Write
 
-- `~/.config/lyc-env/<project>/pack.md` and an empty `features/` directory. On a re-run, keep every existing feature file. Reference the shared helper as `$HOME/.claude/skills/verify/scripts/dab.sh` (Codex: `$HOME/.agents/skills/verify/scripts/dab.sh`), never by this session's own skill path.
+- `~/.config/lyc-env/<project>/pack.md` and an empty `features/` directory. On a re-run, keep every existing feature file. Write the shared helper as bare `dab.sh`, never as a path: `verify` runs it from its own skill folder, so the pack stays valid across installs and versions.
 - `~/.config/lyc-env/<project>/dab/dab-config.json`: a pinned copy of the repo's read-only DAB config, so the route survives any worktree being deleted. Confirm every entity grants `read` only before copying.
 - `~/.config/lyc-env/<project>/dab/<env>.env` per environment, holding `DAB_PORT=` and `DAB_SQL_CONNECTION_STRING=`, written with mode `600`.
 - The confirmed entries in the `permissions.allow` list of `~/.claude/settings.json`, merged with what is there.

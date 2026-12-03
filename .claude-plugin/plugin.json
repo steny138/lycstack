@@ -1,6 +1,6 @@
 {
   "name": "lycstack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Personal agent skills: lyc-mode task entry, and verification against real dev/qat environments.",
   "repository": "https://github.com/steny138/lycstack",
   "license": "MIT",
@@ -8,5 +8,8 @@
     "./skills/lyc-mode",
     "./skills/verify",
     "./skills/setup-verify"
-  ]
+  ],
+  "author": {
+    "name": "steny138"
+  }
 }

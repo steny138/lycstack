@@ -30,14 +30,14 @@ Deployed dev and qat run whatever was last deployed, not this branch. Before dep
 
 ## 4. Doctor
 
-Run the pack's doctor checks before driving anything: credentials valid, health endpoints answer, each database route up. Start a database route with the shared helper:
+Run the pack's doctor checks before driving anything: credentials valid, health endpoints answer, each database route up. Start a database route with the shared helper `dab.sh`, which lives in the `scripts/` folder beside this SKILL.md. Packs write it as bare `dab.sh`; run it through that path:
 
 ```bash
-scripts/dab.sh up <project> <env>      # starts it in the background if it is not already up
-scripts/dab.sh status <project> <env>
+bash ${CLAUDE_SKILL_DIR}/scripts/dab.sh up <project> <env>      # starts it in the background if it is not already up
+bash ${CLAUDE_SKILL_DIR}/scripts/dab.sh status <project> <env>
 ```
 
-Database routes are shared by every worktree; leave them running. A query that answers "entity not found" for a table that exists means DAB started before the table was deployed: run `scripts/dab.sh restart <project> <env>` once and retry. Fix what the doctor finds, or report precisely what is broken and which route it blocks.
+Database routes are shared by every worktree; leave them running. A query that answers "entity not found" for a table that exists means DAB started before the table was deployed: run `dab.sh restart <project> <env>` once and retry. Fix what the doctor finds, or report precisely what is broken and which route it blocks.
 
 ## 5. Drive and record
 
