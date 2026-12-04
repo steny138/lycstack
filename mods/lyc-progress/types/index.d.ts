@@ -22,6 +22,12 @@ export type Progress = {
   tasks: Task[]
 }
 
+/** The session's checkout: its repo root and current branch (`''` when detached). */
+export type Checkout = {
+  root: string
+  branch: string
+}
+
 export type Bound = {
   /** Absolute path of the progress file. */
   path: string
@@ -32,6 +38,8 @@ export type Bound = {
   /** Seconds each finished task took, by task index; only tasks finished in this session. */
   durations: Record<number, number>
   progress: Progress
+  /** The checkout the file was bound under; a refresh that no longer names it unbinds. */
+  checkout: Checkout
 }
 
 declare module 'claude-code' {

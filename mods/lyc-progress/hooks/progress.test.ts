@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import type { Bound } from '../types'
-import { advance, brief, currentIndex, matches, parseProgress, progressId, progressPathIn } from './progress'
+import { advance, belongsTo, brief, currentIndex, parseProgress, progressId, progressPathIn } from './progress'
 
 const FILE = `# Add lyc-progress mod
 
@@ -82,18 +82,18 @@ test('a file with no tasks is running, not completed', async () => {
   expect(parseProgress('# Empty\n').status).toBe('running')
 })
 
-test('matches holds a progress file to the session repo root and branch', async () => {
+test('belongsTo holds a progress file to the session repo root and branch', async () => {
   const p = parseProgress(FILE)
-  expect(matches(p, '/repo', 'feat/progress')).toBe(true)
-  expect(matches(p, '/other', 'feat/progress')).toBe(false)
-  expect(matches(p, '/repo', 'main')).toBe(false)
-  expect(matches(parseProgress('**Branch:** none\n**Workspace:** /repo\n'), '/repo', '')).toBe(true)
-  expect(matches(parseProgress('# no fields\n'), '/repo', 'main')).toBe(false)
+  expect(belongsTo(p, { root: '/repo', branch: 'feat/progress' })).toBe(true)
+  expect(belongsTo(p, { root: '/other', branch: 'feat/progress' })).toBe(false)
+  expect(belongsTo(p, { root: '/repo', branch: 'main' })).toBe(false)
+  expect(belongsTo(parseProgress('**Branch:** none\n**Workspace:** /repo\n'), { root: '/repo', branch: '' })).toBe(true)
+  expect(belongsTo(parseProgress('# no fields\n'), { root: '/repo', branch: 'main' })).toBe(false)
 })
 
 test('advance times the task that just finished, skipping over n/a tasks', async () => {
   const start: Bound = {
-    path: 'p', id: 'x', taskStartedAt: 0, durations: {},
+    path: 'p', id: 'x', taskStartedAt: 0, durations: {}, checkout: { root: '/repo', branch: 'feat/progress' },
     progress: parseProgress(FILE.replace('(done)', '(in-progress)').replace('(in-progress)\n\n### 4', '(pending)\n\n### 4')),
   }
   expect(currentIndex(start.progress)).toBe(0)

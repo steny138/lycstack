@@ -10,7 +10,6 @@ const TITLES = ['Consensus', 'Shape', 'Build']
 
 type Options = { branch?: string; workspace?: string; titles?: readonly string[] }
 
-/** A progress file as lyc-mode writes it from its template. */
 const progress = (statuses: readonly string[], { branch = BRANCH, workspace = ROOT, titles = TITLES }: Options = {}) => `# Demo task
 
 **Goal:** Ship it.
@@ -38,18 +37,14 @@ const PNG = atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAA
 
 type Disk = Map<string, { text: string; mtimeMs: number }>
 
-/**
- * Starts a session in /repo on `branch` over the files on `disk`; `write` changes a file the way an edit would.
- * `frames` false makes the cat's PNG frames unreadable; `blit` answers each blit.
- */
 const start = async (
   $: any,
   on: any,
   files: Record<string, string>,
-  { branch = BRANCH, surface = 'desktop', frames = true, blit = () => ({ value: {} }) }: {
+  { branch = BRANCH, surface = 'desktop', framesReadable = true, blit = () => ({ value: {} }) }: {
     branch?: string
     surface?: 'terminal' | 'desktop'
-    frames?: boolean
+    framesReadable?: boolean
     blit?: (args: any) => { value: {} } | { deny: string }
   } = {},
 ) => {
@@ -67,7 +62,8 @@ const start = async (
     return blit(e)
   })
   on('session.cwd', async () => ({ value: ROOT }))
-  on('process.run', async () => ({ value: { exitCode: 0, stdout: `${ROOT}\n${branch}\n`, stderr: '' } }))
+  let head = branch
+  on('process.run', async () => ({ value: { exitCode: 0, stdout: `${ROOT}\n${head}\n`, stderr: '' } }))
   on('fs.list', async (_$: unknown, e: { path: string }) => {
     if (e.path !== `${ROOT}/.scratch`) missing()
     const names = [...new Set([...disk.keys()].map(path => /\.scratch\/([^/]+)\//.exec(path)?.[1]).filter(Boolean))]
@@ -80,7 +76,7 @@ const start = async (
     return { value: { kind: 'file', size: file.text.length, mtimeMs: file.mtimeMs, isLink: false } }
   })
   on('fs.read', async (_$: unknown, e: { path: string; as?: string }) => {
-    if (e.as === 'bytes') return frames ? { value: { base64: btoa(`${PNG}${e.path}`) } } : { deny: 'ENOENT' }
+    if (e.as === 'bytes') return framesReadable ? { value: { base64: btoa(`${PNG}${e.path}`) } } : { deny: 'ENOENT' }
 
     return { value: (disk.get(e.path) ?? missing()).text }
   })
@@ -94,7 +90,11 @@ const start = async (
   const band = (columns = 100) =>
     $.ui.mount({ plugin: 'lyc-progress', surface, component: 'AbovePrompt', props: { ...PROPS, bodyColumns: columns } })
 
-  return { clock, blits, write, band }
+  const checkout = (to: string) => {
+    head = to
+  }
+
+  return { clock, blits, write, band, checkout }
 }
 
 test('a progress file for this branch shows at session start, with no command run', async ($, on) => {
@@ -125,7 +125,6 @@ test('touching another matching file moves the band to it', async ($, on) => {
     [PATH]: progress(['in-progress']),
     [OTHER]: progress(['in-progress'], { titles: ['Other first', 'Other second'] }),
   })
-  // Session start picked the first file; the touched one is a different task on the same branch.
   write(OTHER, progress(['done', 'in-progress'], { titles: ['Other first', 'Other second'] }))
   await $.tool.call({ tool: 'Edit', file_path: '.scratch/other/progress.md', old_string: 'a', new_string: 'b' })
   const drawn = await band()
@@ -133,12 +132,33 @@ test('touching another matching file moves the band to it', async ($, on) => {
   expect(await drawn.find({ text: /Consensus/ })).toBeUndefined()
 })
 
-test('a file created after the session started is found by the poll', async ($, on) => {
-  const { band, clock, write } = await start($, on, {})
+test('a file lyc-mode writes after the session started binds on the Write', async ($, on) => {
+  const { band, write } = await start($, on, {})
   expect(await (await band()).find({ text: /Consensus/ })).toBeUndefined()
   write(PATH, progress(['in-progress']))
-  await clock.advance(3_000)
+  await $.tool.call({ tool: 'Write', file_path: PATH, content: progress(['in-progress']) })
   expect(await (await band()).find({ text: /▶.*Consensus/ })).toBeDefined()
+})
+
+test('switching branches moves the band to the new branch file, or clears it', async ($, on) => {
+  const { band, checkout } = await start($, on, {
+    [PATH]: progress(['in-progress']),
+    [OTHER]: progress(['in-progress'], { branch: 'feat/other', titles: ['Other first'] }),
+  })
+  checkout('feat/other')
+  await $.tool.call({ tool: 'Bash', command: 'git switch feat/other' })
+  expect(await (await band()).find({ text: /▶.*Other first/ })).toBeDefined()
+
+  checkout('main')
+  await $.tool.call({ tool: 'Bash', command: 'git checkout main' })
+  expect(await (await band()).find({ text: /Other first|Consensus/ })).toBeUndefined()
+})
+
+test('a bound file whose Branch is edited away clears the band', async ($, on) => {
+  const { band, write } = await start($, on, { [PATH]: progress(['in-progress']) })
+  write(PATH, progress(['in-progress'], { branch: 'main' }))
+  await $.tool.call({ tool: 'Edit', file_path: PATH, old_string: 'a', new_string: 'b' })
+  expect(await (await band()).find({ text: /Consensus/ })).toBeUndefined()
 })
 
 test('an edit no tool call announced (a subagent) shows through the poll, timing the finished task', async ($, on) => {
@@ -180,12 +200,11 @@ test('a completed file stays until the next prompt, then clears and is not bound
   expect(await (await band()).find({ text: /Build/ })).toBeUndefined()
 })
 
-/** The element types in a drawn tree, depth first. */
 const typesIn = (node: any): string[] =>
   node === null || typeof node !== 'object' ? [] : [node.type, ...(node.children ?? []).flatMap(typesIn)]
 
-const terminalBand = async ($: any, on: any, blit?: (args: any) => { value: {} } | { deny: string }, frames = true) => {
-  const session = await start($, on, { [PATH]: progress(['in-progress']) }, { surface: 'terminal', frames, ...(blit ? { blit } : {}) })
+const terminalBand = async ($: any, on: any, blit?: (args: any) => { value: {} } | { deny: string }, framesReadable = true) => {
+  const session = await start($, on, { [PATH]: progress(['in-progress']) }, { surface: 'terminal', framesReadable, ...(blit ? { blit } : {}) })
 
   return { ...session, band: await session.band() }
 }
@@ -244,7 +263,6 @@ const focusText = (current: number, status = 'in-progress') =>
 
 const focusBand = async ($: any, on: any, current = 4, status = 'in-progress', columns = 200) => {
   const { band, write } = await start($, on, { [PATH]: focusText(Math.min(current, FOCUS_TITLES.length - 1)) })
-  // A finished file is never bound by the scan, so it reaches the band by finishing while bound.
   write(PATH, focusText(current, status))
   await $.tool.call({ tool: 'Edit', file_path: PATH, old_string: 'a', new_string: 'b' })
 
