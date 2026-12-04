@@ -4,7 +4,10 @@ Public repo: commit nothing company-internal (service names, hostnames, internal
 
 ## Layout
 
-One Claude Code plugin at the repo root. Each skill lives at `skills/<name>/` and is listed in `.claude-plugin/plugin.json`; `agents/openai.yaml` beside a skill describes it for Codex.
+Two kinds of Claude Code plugin, each listed in `.claude-plugin/marketplace.json`:
+
+- The skills plugin at the repo root. Each skill lives at `skills/<name>/` and is listed in `.claude-plugin/plugin.json`; `agents/openai.yaml` beside a skill describes it for Codex.
+- Mods at `mods/<name>/`: hooks plugins that change Claude Code's interface. Each has its own `.claude-plugin/plugin.json` and is checked with `claude plugin validate mods/<name>` and `claude plugin test mods/<name>`.
 
 Skills compose by reading each other's files, as pstack does: `lyc-mode` is the router and names `../<name>/SKILL.md`; every skill except `verify` sets `disable-model-invocation: true`, so none costs context until read. A new skill joins the set by getting a trigger line in `skills/lyc-mode/SKILL.md`. Adapted work is credited in `THIRD_PARTY.md`.
 
@@ -14,4 +17,4 @@ Inside a SKILL.md, reach the skill's own files through `${CLAUDE_SKILL_DIR}` (fo
 
 ## Versioning
 
-Any change under `skills/` or `.claude-plugin/` bumps `version` in `.claude-plugin/plugin.json` in the same commit: patch for a fix or wording, minor for a new skill or behavior, major for a breaking rewrite.
+Any change under `skills/` or the root `.claude-plugin/` bumps `version` in `.claude-plugin/plugin.json` in the same commit; a change under `mods/<name>/` bumps that mod's own `.claude-plugin/plugin.json` instead. Patch for a fix or wording, minor for a new skill or behavior, major for a breaking rewrite.
