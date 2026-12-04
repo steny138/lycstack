@@ -1,3 +1,5 @@
 interface:
   display_name: "architect"
   short_description: "Sketch deep-module shapes before writing code"
+policy:
+  allow_implicit_invocation: false

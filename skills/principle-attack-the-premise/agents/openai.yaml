@@ -1,3 +1,5 @@
 interface:
   display_name: "principle-attack-the-premise"
   short_description: "Test the premise behind repeated failed fixes"
+policy:
+  allow_implicit_invocation: false

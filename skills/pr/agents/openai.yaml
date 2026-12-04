@@ -1,3 +1,5 @@
 interface:
   display_name: "pr"
   short_description: "PR body: summary, evidence, merge danger"
+policy:
+  allow_implicit_invocation: false

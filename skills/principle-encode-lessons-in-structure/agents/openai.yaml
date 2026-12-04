@@ -1,3 +1,5 @@
 interface:
   display_name: "principle-encode-lessons-in-structure"
   short_description: "Encode recurring lessons as checks, not text"
+policy:
+  allow_implicit_invocation: false

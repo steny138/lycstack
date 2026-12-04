@@ -1,3 +1,5 @@
 interface:
   display_name: "principle-foundational-thinking"
   short_description: "Types, state isolation, scaffold before logic"
+policy:
+  allow_implicit_invocation: false

@@ -1,3 +1,5 @@
 interface:
   display_name: "recall"
   short_description: "Rebuild recent working context into a brief"
+policy:
+  allow_implicit_invocation: false

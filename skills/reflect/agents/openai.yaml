@@ -1,3 +1,5 @@
 interface:
   display_name: "reflect"
   short_description: "Turn session lessons into skill edits"
+policy:
+  allow_implicit_invocation: false

@@ -1,3 +1,5 @@
 interface:
   display_name: "principle-laziness-protocol"
   short_description: "Smallest change, deletion first, one decision site"
+policy:
+  allow_implicit_invocation: false
