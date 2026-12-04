@@ -22,7 +22,7 @@ Every rule applies to any language unless it is marked _English only_. For Chine
 12. Use "from X to Y" (「從…到…」) only when X and Y sit on a real scale.
 13. No dashes used as dashes: em dash, en dash, a hyphen in their place, or Chinese 「——」. No parentheses in their place either. Use a period or a comma.
 14. A colon goes before a list or an example, never mid-sentence as a connector.
-15. Leave proper nouns and acronyms in plain text; bold is not a label for names.
+15. Bold only what the reader must not miss, not every proper noun or acronym.
 16. No bold label and colon that restates its line ("**Performance:** Performance improved..."). A bold lead-in that ends in a period and adds new detail is fine.
 17. Sentence case headings. _English only._
 18. No decorative emojis.

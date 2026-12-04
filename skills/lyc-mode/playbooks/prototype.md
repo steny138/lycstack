@@ -8,7 +8,7 @@ A design or behavior fork that running something settles. The prototype is throw
    - timing or behavior of something that already runs → the smallest script that exercises the question.
 
    When the branch is ambiguous, take the one matching the surrounding code (a backend module → logic, a page or component → UI) and state the assumption at the top of the prototype. Done when **Decisions** in the progress file names the question and the branch.
-2. **Gather references** when the design space is open: search for prior art, summarize themes, palettes, and layouts, and let the user pick directions before building. Mark `n/a: direction set` otherwise.
+2. **Gather references** when the design space is open: search for prior art, summarize themes, palettes, and layouts, and pick the directions to build yourself, naming them under **Decisions**. Mark `n/a: direction set` otherwise.
 3. **Build throwaway** in a scratch location outside the work branch's production source: a separate git worktree on a throwaway branch `prototype/<task>`, never merged. Follow the branch file, plus these rules:
    - **Trivial to run**: one command for anything that needs a server, one double-clicked file for a logic demo. Record the command under **Decisions**.
    - **No persistence**: state lives in memory and mutations hit stubs. When persistence is the question, use a scratch database or local file named so it reads as "PROTOTYPE, wipe me".
