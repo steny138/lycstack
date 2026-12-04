@@ -1,3 +1,5 @@
 interface:
   display_name: "tdd"
   short_description: "Red-before-green TDD at agreed seams"
+policy:
+  allow_implicit_invocation: false

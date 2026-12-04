@@ -1,3 +1,5 @@
 interface:
   display_name: "diagnosing-bugs"
   short_description: "Red feedback loop first, then find the cause"
+policy:
+  allow_implicit_invocation: false

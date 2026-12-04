@@ -1,3 +1,5 @@
 interface:
   display_name: "principle-prove-it-works"
   short_description: "Prove done by observing the real artifact"
+policy:
+  allow_implicit_invocation: false

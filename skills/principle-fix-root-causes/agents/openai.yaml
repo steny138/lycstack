@@ -1,3 +1,5 @@
 interface:
   display_name: "principle-fix-root-causes"
   short_description: "Fix the first fault, not where it surfaced"
+policy:
+  allow_implicit_invocation: false

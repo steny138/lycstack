@@ -1,3 +1,5 @@
 interface:
   display_name: "principle-sequence-verifiable-units"
   short_description: "Small units checked green; commits ordered as proof"
+policy:
+  allow_implicit_invocation: false

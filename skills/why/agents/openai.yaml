@@ -1,3 +1,5 @@
 interface:
   display_name: "why"
   short_description: "Explain why code is the way it is, from the record"
+policy:
+  allow_implicit_invocation: false

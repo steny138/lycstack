@@ -1,3 +1,5 @@
 interface:
   display_name: "research"
   short_description: "Research primary sources into a cited note"
+policy:
+  allow_implicit_invocation: false
