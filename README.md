@@ -20,7 +20,7 @@ Skills are then available as `lycstack:<skill>`, e.g. `/lycstack:lyc-mode`.
 
 [`lyc-progress`](./mods/lyc-progress) is a Claude Code mod, a hooks plugin rather than a skill, shipped as a second plugin in this marketplace. It draws the current task's lyc-mode progress file above the prompt as a stepper. Each task carries its mark and time (`✓ 2m Consensus`, `– Shape` for `n/a`, `▶ 4m Build`), and a cat runs above the current task. The line above the stepper names the task and its latest playbook.
 
-The mod binds the newest unfinished `.scratch/<task>/progress.md` whose **Workspace** and **Branch** name the session's repo root and current branch. It checks at session start and every 3 seconds until one exists. A tool call that touches another matching progress file moves the band to that file. The band refreshes when the file changes, turns red when a task is `blocked`, and clears after your next message once every task is `done` or `n/a`.
+The mod binds the newest unfinished `.scratch/<task>/progress.md` whose **Workspace** and **Branch** name the session's repo root and current branch. It checks at session start. A tool call that writes or edits a matching progress file binds that file, and a `git checkout` or `git switch` rebinds to the new branch. A file whose **Branch** or **Workspace** stops matching leaves the band. The band refreshes when the file changes, turns red when a task is `blocked`, and clears after your next message once every task is `done` or `n/a`.
 
 In a terminal that draws pictures (kitty, Ghostty, or Orca), the cat is an illustration that pounces. In other terminals it is a pixel cat. The Desktop app shows the stepper alone.
 
