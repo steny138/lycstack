@@ -16,6 +16,8 @@ Map the plan as a **design tree**: every decision branches into the decisions th
 - a goal or constraint the user stated;
 - your own proposal, labelled as yours. A proposal the user accepts becomes an agreed decision and keeps its agent-proposal label.
 
+**What and why come first.** When the user has not stated the problem, who has it, what counts as success, or what is out of scope, ask those in the first round, ahead of how-questions; skip what the request already states. This orders the questions without gating them: when the user starts from the how, follow them. Phrase success as observable acceptance criteria. Under lyc-mode they fill the progress file's **Contract**.
+
 A goal the user has not stated (a deadline, an SLA, a traffic level) is a **discovery** question: ask it open, with no recommended answer.
 
 A failure that has not happened is a **risk**, not a branch, until an agreed goal cannot be met without handling it or the user takes it into scope. Collect risks and list them once, for the user to take on or leave.

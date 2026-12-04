@@ -2,18 +2,24 @@
 
 Hand-off record for agents. Update it at each task completion, playbook switch, or interruption; a new session starts at **Resume Here**. Never stage or commit this file.
 
-**Goal:** <The current goal in one sentence, and the smallest change that reaches it. Rewrite on a playbook switch.>
+**Goal:** <The outcome in one sentence: what is true, and for whom, when this is done; for an investigation, the question with a checkable answer. Rewrite on a playbook switch.>
 **Authority:** <investigate only | fix | open PR> — <the user's words that granted it. Rewrite when the user grants more.>
 **Workspace:** <`git rev-parse --show-toplevel` of the worktree this file belongs to>
 **Branch:** <branch, or none>
 
 ## Contract
 
-<Path to the spec or issue the work follows. When the requirement lives only in the conversation, the agreed behavior and acceptance criteria.>
+<Rewrite on a playbook switch. `n/a: no code change` for an investigation.>
+
+- **Source:** <path to the spec or issue the work follows, or "conversation">
+- **Problem:** <who has it and why it matters>
+- **Acceptance criteria:**
+  - AC1. <one observable sentence: what is true, and where it is seen>
+- **Out of scope:** <what this work will not do, or none>
 
 ## Playbooks
 
-- <YYYY-MM-DD> <playbook> — <why; on a switch, the user's words that triggered it and the previous Goal and Authority>
+- <YYYY-MM-DD> <playbook> — <why; on a switch, the user's words that triggered it and the previous Goal, Authority, and Contract>
 
 ## Decisions
 
@@ -35,7 +41,8 @@ Hand-off record for agents. Update it at each task completion, playbook switch, 
 
 ## Final Verification
 
-- Verify: <pending | command → result | n/a: no code change>
+- Verify: <pending | n/a: no code change | one line per acceptance criterion:>
+  - AC1: <pass | fail | unverified: missing route> — `<command>` → <observed result>
 - Code review: <pending | each finding and its resolution (fixing task and commit, or waiver and reason) | n/a: no code change>
 
 ## After Completion

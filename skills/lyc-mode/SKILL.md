@@ -12,7 +12,7 @@ lycstack's other skills live at `../<name>/SKILL.md` from this file. When a trig
 
 ## Entry
 
-1. Restate the goal in one sentence and the smallest change that reaches it.
+1. Restate the goal as an outcome in one sentence: what is true, and for whom, when this is done. The smallest change that reaches it is chosen later, once the code is traced (feature's Shape step, bug-fix's Root cause).
 2. Pick the playbook from **Playbooks** below.
 3. Find the progress file at `.scratch/<task>/progress.md` in the current repo (`<task>` is a short kebab-case slug of the goal). It matches only when its **Workspace** and **Branch** name the current worktree and branch (`git rev-parse --show-toplevel`, `git branch --show-current`); one that names another belongs to a different task, so create a new file instead of rebinding it. On a match, keep every task and its evidence and resume from **Resume Here**, or, when that pointer is stale, from the first task whose status and evidence show it unfinished. When the request is to continue earlier work ("continue", a session ID, a bare pointer to a progress file), the playbook is `session-pickup` even when the progress file matches: follow it before the routed playbook. Otherwise create the file from [`progress-template.md`](progress-template.md) beside this SKILL.md. Either way, run `git check-ignore` on the progress file; when it is not ignored, add `/.scratch/` to `$(git rev-parse --git-path info/exclude)` and check again. Never stage it.
 4. Open `playbooks/<name>.md` beside this SKILL.md and copy its steps both into the todo list and as tasks under **Tasks** in the progress file. On a resume, rebuild the todo list from the recorded tasks and their statuses instead; append tasks only for a playbook switch.
@@ -71,17 +71,19 @@ No row fits → use `feature` for a code change or `investigation` for a questio
 
 One task can move through several playbooks (investigation, then bug-fix, then pr-care). On a switch, in the same progress file:
 
-1. Append a row to **Playbooks** with the user's words that triggered it, and copy the current **Goal** and **Authority** into that row.
-2. Rewrite **Goal** and **Authority** to the new state.
+1. Append a row to **Playbooks** with the user's words that triggered it, and copy the current **Goal**, **Authority**, and **Contract** into that row.
+2. Rewrite **Goal**, **Authority**, and **Contract** to the new state.
 3. Append the new playbook's steps as new tasks under **Tasks**, numbered after the existing ones. A step already satisfied by earlier evidence is marked `done` with a pointer to that task.
 
 ## Steps and tasks
 
-Every playbook step stays on the list. A step that does not apply is marked `n/a: <reason>`, never removed. A step that names a skill is done only when that skill's SKILL.md was read and followed; "too small to need it" is not a reason. Record each observation under the task it proves. With no code change, both **Final Verification** lines read `n/a: no code change`. The work is done only when every task is `done` or `n/a` and **Final Verification** has no `pending` left.
+Every playbook step stays on the list. A step that does not apply is marked `n/a: <reason>`, never removed. A step that names a skill is done only when that skill's SKILL.md was read and followed; "too small to need it" is not a reason. Record each observation under the task it proves. With no code change, the **Verify** and **Code review** lines under **Final Verification** read `n/a: no code change`. The work is done only when every task is `done` or `n/a`, every acceptance criterion has a verdict under **Final Verification → Verify**, and **Final Verification** has no `pending` left. A criterion that is not `pass` goes into the report as a decision waiting on the user.
 
 ## Consensus
 
 When the request has a reading that would change scope, behavior, or architecture, reach consensus before execution, with the user present, through `grill-with-docs`: each decision goes through a menu (`AskUserQuestion` where available), recommended option first. When the goal and authority are clear, start directly. Record each decision under **Decisions** in the progress file. Before executing, list every decision the conversation settled, one line each, and add any that has no line under **Decisions**: a cold-start session sees only the file. After consensus, do every reversible step without stopping; this mode overrides any global rule that asks for plan confirmation before editing.
+
+The agreed requirement lives in **Contract**: the problem, the acceptance criteria (each one observable sentence), and what is out of scope. `grill-with-docs` fills it when it runs. When it is skipped, write the acceptance criteria yourself from the request, state them to the user, and keep building in the same turn without waiting for a reply; a later correction from the user rewrites them. Bug-fix writes its AC1 from the reproduction. A request with no code change (an investigation) marks Contract `n/a: no code change`. Later steps check against Contract: tests, the claims `verify` proves, `review`'s Spec axis, the PR's evidence, and `pr-care`'s triage of review threads.
 
 ## Authority
 

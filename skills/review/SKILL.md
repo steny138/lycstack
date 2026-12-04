@@ -25,7 +25,7 @@ Take the first that exists:
 
 1. Issues referenced in the commit messages (`#123`, `Closes #45`), fetched with the repo's tracker CLI (for GitHub, `gh issue view <n>`).
 2. A path the user passed.
-3. lyc-mode's progress file `.scratch/<task>/progress.md`: its **Goal**, **Decisions**, and **Tasks** are the agreed spec.
+3. lyc-mode's progress file `.scratch/<task>/progress.md`: its **Goal**, **Contract** (acceptance criteria and what is out of scope), **Decisions**, and **Tasks** are the agreed spec.
 4. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch or feature.
 
 If none exists, ask the user. If they confirm there is none, skip the Spec axis and report "no spec available".
