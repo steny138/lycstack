@@ -1,0 +1,3 @@
+interface:
+  display_name: "lyc-mode"
+  short_description: "One entry: consensus, then carry a task to PR"

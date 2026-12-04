@@ -1,0 +1,12 @@
+# Feature
+
+New or changed behavior. Ends with a ready PR unless the user set a different ending; deploy and merge stay with the human. A skill named in a step is read in full from `../../<name>/SKILL.md` (relative to this file) and followed.
+
+1. **Consensus.** Settle every reading that changes scope, behavior, or architecture with `grill-with-docs`. Done when the progress file lists the decisions, the tasks, and a **Contract** with acceptance criteria.
+2. **Branch.** `git fetch`, then branch from the latest default branch, or confirm the current branch is based on it. When the checkout holds unrelated work, branch in a fresh git worktree instead.
+3. **Shape.** Trace the affected subsystem, then run `architect` for the data shape and module boundaries. Done when the progress file names the data shape, its organizing structure, and the smallest change that meets the acceptance criteria.
+4. **Build.** Implement task by task with `tdd`: a failing test, then the code that turns it green. Every acceptance criterion gets a test or an executable check. Apply `principle-sequence-verifiable-units`: each unit is built, verified, and committed before the next. Edit surgically; re-ground upstream-derived files against their source; port a shared-primitive change to every consumer and verify each. Tick each task as it goes green.
+5. **Verify.** Run `verify` with the acceptance criteria as its claims, plus any other behavior the change claims, each on the matching surface: tests, then API, then logs, then the database only for a side effect the earlier surfaces cannot show. "Inconclusive" or wrong-surface is not a pass; flag it. Done when every acceptance criterion has its verdict and observation under **Final Verification → Verify**.
+6. **Review.** Run `no-comments`, then `review` against **Contract** and the agreed decisions, whatever the diff size; an inline self-review does not count. Fix findings and re-verify, at most two rounds; remaining findings go to the user. Record the outcome as **Code review** under **Final Verification**.
+7. **Ship.** Stage only this task's files and check that `git diff --cached` holds only its hunks; the user's unrelated changes stay unstaged. Rebase into small ordered commits whose messages follow `technical-writing`. Push and open a ready PR whose body comes from `pr`, its Evidence covering each acceptance criterion; a follow-up PR in a stack targets the previous PR's branch as its base.
+8. **Report** per `SKILL.md` → Reporting: what you built, what you chose and why, the PR link, open decisions.

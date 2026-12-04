@@ -1,0 +1,3 @@
+interface:
+  display_name: "principle-foundational-thinking"
+  short_description: "Types, state isolation, scaffold before logic"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "grill-with-docs"
+  short_description: "Interview to consensus; write glossary and ADRs"

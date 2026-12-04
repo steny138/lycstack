@@ -1,0 +1,3 @@
+interface:
+  display_name: "principle-subtract-before-you-add"
+  short_description: "Remove complexity first, then build"

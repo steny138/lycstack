@@ -1,0 +1,3 @@
+interface:
+  display_name: "principle-model-the-domain"
+  short_description: "Encode the domain in data, not conditionals"

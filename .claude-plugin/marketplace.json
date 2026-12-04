@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "lycstack",
+  "description": "Personal agent skills.",
+  "owner": {
+    "name": "steny138"
+  },
+  "plugins": [
+    {
+      "name": "lycstack",
+      "description": "lyc-mode task entry, and verification against real dev/qat environments.",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/steny138/lycstack"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+interface:
+  display_name: "principle-test-behavior-not-implementation"
+  short_description: "Assert observable behavior, not internals"

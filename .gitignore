@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Personal design notes (company-internal details; never commit)
+.scratch/
+
+# macOS
+.DS_Store

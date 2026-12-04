@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup Verify"
+  short_description: "Build the verification pack"
+policy:
+  allow_implicit_invocation: false
