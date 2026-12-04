@@ -12,6 +12,18 @@
       "source": "./",
       "category": "productivity",
       "homepage": "https://github.com/steny138/lycstack"
+    },
+    {
+      "name": "lyc-progress",
+      "description": "Shows the lyc-mode progress file for the current branch as a stepper above the prompt: tasks, timing, and a cat that runs on the current one.",
+      "source": "./mods/lyc-progress",
+      "category": "productivity",
+      "keywords": [
+        "lyc-mode",
+        "progress",
+        "mod"
+      ],
+      "homepage": "https://github.com/steny138/lycstack"
     }
   ]
 }

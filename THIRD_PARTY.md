@@ -6,6 +6,7 @@ Several lycstack skills are adapted and rewritten from the MIT-licensed projects
 
 - Source: `steny138/mattpocock-skills` 1.3.15, a fork of Matt Pocock's agent skills.
 - Adapted into: `grill-with-docs` (with `grilling`), `domain-modeling`, `tdd`, `review` (from `code-review`), `diagnosing-bugs`, `pr`, `writing-for-agents`, `research`, `architect` (vocabulary from `codebase-design`), and lyc-mode's progress file (from `to-plan` / `implement`) and `prototype` playbook.
+- `mods/lyc-progress` is ported from the fork's `mods/plan-progress` 1.4.3. Its stepper layout and cat animation are carried unchanged. The cat illustrations in `mods/lyc-progress/assets/` are steny138's own. The pixel cat in `hooks/sprite.ts` is the run cycle of "Free Tiny cat with all animations" by KiriSoft Store (https://kirisoft-store.itch.io/free-tiny-cat-with-all-animations), recolored.
 
 ```
 MIT License
