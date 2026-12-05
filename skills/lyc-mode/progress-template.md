@@ -1,15 +1,15 @@
 # <Task title>
 
-Hand-off record for agents. Update it at each task completion, playbook switch, or interruption; a new session starts at **Resume Here**. Never stage or commit this file.
+Hand-off record for agents: a new session starts at **Resume Here**. Update it when a task finishes, the playbook switches, or work stops. Never stage or commit this file. Write each fact once, on one line.
 
-**Goal:** <The outcome in one sentence: what is true, and for whom, when this is done; for an investigation, the question with a checkable answer. Rewrite on a playbook switch.>
-**Authority:** <investigate only | fix | open PR> — <the user's words that granted it. Rewrite when the user grants more.>
+**Goal:** <the outcome in one sentence: what is true, and for whom, when this is done; for an investigation, the question with a checkable answer>
+**Authority:** <investigate only | fix | open PR> — <the user's words that granted it>
 **Workspace:** <`git rev-parse --show-toplevel` of the worktree this file belongs to>
 **Branch:** <branch, or none>
 
 ## Contract
 
-<Rewrite on a playbook switch. `n/a: no code change` for an investigation.>
+<`n/a: no code change` for an investigation.>
 
 - **Source:** <path to the spec or issue the work follows, or "conversation">
 - **Problem:** <who has it and why it matters>
@@ -19,40 +19,24 @@ Hand-off record for agents. Update it at each task completion, playbook switch, 
 
 ## Playbooks
 
-- <YYYY-MM-DD> <playbook> — <why; on a switch, the user's words that triggered it and the previous Goal, Authority, and Contract>
+- <YYYY-MM-DD> <playbook> — <why>
 
 ## Decisions
 
-- <decision> — <reason, or the user's answer; the principle that shaped it, if any>
-
-## Deviations
-
-- <a departure from the agreed plan that changes no scope, behavior, or contract> — <evidence that it is equivalent>
+- <decision> — <the user's answer, or your reason; the principle that shaped it, if any>
 
 ## Tasks
 
-### 1. <Playbook step or task> (<pending | in-progress | done | blocked | n/a: reason>)
-
-- Skills read: <skill names read for this task, or none>
-- Files: <paths to create, modify, and test; for a code task>
-- Check: `<targeted verification command>`
-- Evidence: `<command or query>` → <observed result> (<path to saved output, if any>); commit `<sha>`
-- Blocked on: <only when blocked: the evidence, and the exact decision or data needed and from whom>
+1. **<playbook step>** (<pending | in-progress | done | blocked: what is needed and from whom | n/a: reason>). Skills read: <names, or none>. Evidence: `<command>` → <observed result>; commit `<sha>`
 
 ## Final Verification
 
 - Verify: <pending | n/a: no code change | one line per acceptance criterion:>
   - AC1: <pass | fail | unverified: missing route> — `<command>` → <observed result>
-- Code review: <pending | each finding and its resolution (fixing task and commit, or waiver and reason) | n/a: no code change>
-
-## After Completion
-
-<Steps only a human performs (deploy, merge) and the check that follows each; or None.>
+- Code review: <pending | n/a: no code change | each finding with its fixing commit, or its waiver and reason>
 
 ## Resume Here
 
-<The single next action, the files to inspect, and the gotchas the next session would hit, specific enough to start without re-reading the session. When a task is blocked, name it.>
+<The single next action, the files to inspect, and the gotchas the next session would hit. When a task is blocked, name it.>
 
-## Repos
-
-<Other repos in this task and the path of each one's progress file; omit when single-repo.>
+<Add a section below only when it has content: **Deviations** (a departure from the agreed plan that changes no scope, behavior, or contract, with the evidence that it is equivalent), **After Completion** (steps only a human performs, and the check that follows each), **Repos** (other repos in this task and the path of each one's progress file).>
