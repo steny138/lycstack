@@ -12,7 +12,7 @@ Read `GLOSSARY.md` and the ADRs in the area you touch, when they exist, so test 
 
 ## What a good test is
 
-A good test verifies behavior through a public interface and reads like a specification: "user can checkout with valid cart" names a capability, and it survives any refactor that keeps that capability. Examples are in `tests.md` (`${CLAUDE_SKILL_DIR}/tests.md`) and mocking rules in `mocking.md` (`${CLAUDE_SKILL_DIR}/mocking.md`), both beside this SKILL.md; read them before writing the first test.
+A good test verifies behavior through a public interface and reads like a specification: "user can checkout with valid cart" names a capability, and it survives any refactor that keeps that capability. Examples are in `tests.md` (`${CLAUDE_SKILL_DIR}/tests.md`) and mocking rules in `mocking.md` (`${CLAUDE_SKILL_DIR}/mocking.md`), both beside this SKILL.md. Read `tests.md` before the first test in an area with no existing tests to model yours on, and `mocking.md` before a test replaces a dependency.
 
 ## Seams: where tests go
 

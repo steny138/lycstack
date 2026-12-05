@@ -34,25 +34,7 @@ If none exists, ask the user. If they confirm there is none, skip the Spec axis 
 
 Collect every file that documents how code is written here: `CLAUDE.md`, `AGENTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, and similar.
 
-The Standards axis always also carries the **smell baseline** below (Fowler, _Refactoring_ ch. 3), which applies even when the repo documents nothing:
-
-- **The repo overrides.** Where a documented standard endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Report each smell as a labelled heuristic ("possible Feature Envy"). Skip anything tooling already enforces.
-
-Each smell reads _what it is_ → _fix_:
-
-- **Mysterious Name**: a name that doesn't reveal what it does or holds. → rename; if no honest name comes, the design is murky.
-- **Duplicated Code**: the same logic shape in more than one hunk or file. → extract the shared shape, call it from both.
-- **Feature Envy**: a method reaching into another object's data more than its own. → move it onto the data it envies.
-- **Data Clumps**: the same few fields or params travelling together. → bundle them into one type.
-- **Primitive Obsession**: a primitive standing in for a domain concept that deserves its own type. → give the concept its own small type.
-- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurring. → polymorphism, or one shared map.
-- **Shotgun Surgery**: one logical change forcing scattered edits across many files. → gather what changes together into one module.
-- **Divergent Change**: one module edited for several unrelated reasons. → split so each changes for one reason.
-- **Speculative Generality**: abstraction, parameters, or hooks for needs the spec lacks. → delete; inline until a real need shows.
-- **Message Chains**: long `a.b().c().d()` navigation. → hide the walk behind one method on the first object.
-- **Middle Man**: a class or function that mostly delegates. → cut it, call the target directly.
-- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → composition instead of inheritance.
+The Standards axis also carries a smell baseline that applies even when the repo documents nothing. It lives in `reviewer.md` beside this SKILL.md, which the subagents read.
 
 ## 4. Size the diff
 
@@ -65,15 +47,11 @@ A condition you cannot read counts as unmet. Done when the tier and both facts a
 
 ## 5. Dispatch
 
-Tell every subagent to do the work itself and spawn no further agents.
+Every subagent's prompt opens with `Read <absolute path of this skill's folder>/reviewer.md and follow it.` (`reviewer.md` beside this SKILL.md, `${CLAUDE_SKILL_DIR}/reviewer.md`), then names the axes to report and gives only the inputs: the diff command and commit list, the standards files from step 3 for the Standards axis, and the spec path or contents for the Spec axis. Add nothing that restates the file's rules.
 
 **Full diff:** launch one subagent per axis, both in one message with the Agent tool; when step 2 skipped the Spec axis, launch only Standards and keep the "no spec available" line in the report.
 
-**Small diff:** launch one subagent whose prompt carries both prompts below and asks for the two reports under `## Standards` and `## Spec`. When step 2 skipped the Spec axis, it carries the Standards prompt alone.
-
-**Standards prompt** carries the diff command and commit list, the standards files from step 3, the smell baseline pasted in full (the subagent has no other access to it), and this brief: "Report, per file/hunk, (a) every place the diff violates a documented standard, citing the file and rule; (b) any baseline smell, named, with the hunk quoted. A documented-standard breach may be a hard violation; a baseline smell is always a judgement call; a documented standard overrides the baseline. Skip what tooling enforces. Under 400 words."
-
-**Spec prompt** carries the diff command and commit list, the spec path or contents, and this brief: "Report (a) requirements the spec asked for that are missing or partial; (b) behavior in the diff nobody asked for (scope creep); (c) requirements that look implemented but wrongly. Quote the spec line for each finding. Under 400 words."
+**Small diff:** launch one subagent that reports both axes. When step 2 skipped the Spec axis, it reports Standards alone.
 
 Done when every dispatched subagent has returned.
 

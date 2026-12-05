@@ -24,7 +24,7 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 
 - Request with a reading that would change scope, behavior, or architecture → `grill-with-docs`, before any code.
 - Fuzzy or overloaded domain terms → `domain-modeling`.
-- Code → name the data shape before writing logic. Code across a function boundary, or a new module or interface → `architect`.
+- Code → name the data shape before writing logic. A change that follows an interview (`grill-with-docs` ran), or that you expect to exceed about 50 changed lines outside tests → `architect`.
 - Behavior change or bug fix with a cheap local test path → `tdd`. Without one, commit the closest executable check, red, before the fix.
 - A bug to reproduce and diagnose → `diagnosing-bugs`.
 - A fork you could settle by running something → `playbooks/prototype.md` instead of asking.
@@ -33,7 +33,7 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 - PR body → `pr` for its structure, then `technical-writing` for its prose. Commit messages and English docs → `technical-writing`.
 - Prose for the user, your reply included → `unslop`.
 - The user asks how something works → `how`; why it is this way → `why`; to catch up → `ketchup`; for plain words → `bro`.
-- Starting in a repo with prior work and no progress file → `recall`.
+- No progress file matched, and the repo holds prior work (another `.scratch/*/progress.md`, or more than one commit) → `recall`.
 - A question that needs primary sources → `research`.
 - The same correction a second time → `correct`. The user says "reflect" → `reflect`.
 - Writing or editing a skill, CLAUDE.md, or AGENTS.md → `writing-for-agents`.
@@ -69,11 +69,7 @@ Read the leaf skill `../principle-<name>/SKILL.md` in full for any principle you
 
 No row fits → use `feature` for a code change or `investigation` for a question, mark the steps that do not apply `n/a: <reason>`, and record the choice under **Decisions**.
 
-One task can move through several playbooks (investigation, then bug-fix, then pr-care). On a switch, in the same progress file:
-
-1. Append a row to **Playbooks** with the user's words that triggered it, and copy the current **Goal**, **Authority**, and **Contract** into that row.
-2. Rewrite **Goal**, **Authority**, and **Contract** to the new state.
-3. Append the new playbook's steps as new tasks under **Tasks**, numbered after the existing ones. A step already satisfied by earlier evidence is marked `done` with a pointer to that task.
+One task can move through several playbooks (investigation, then bug-fix, then pr-care). On a switch, read `switching.md` beside this SKILL.md (`${CLAUDE_SKILL_DIR}/switching.md`) and follow it, in the same progress file.
 
 ## Steps and tasks
 
@@ -99,11 +95,9 @@ Run every check you can reach. Stop and ask the user only for:
 
 **No is an acceptable answer.** When the user's premise is wrong, or added scope does not earn its place, say so first, with evidence.
 
-## Subagents
+## Delegating
 
-- The first line of every subagent brief is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The rest of the brief is the goal, the task, file pointers, and the ending: whether to push and open a PR (the playbook's default ending within the user's authority).
-- You own every subagent's work: review its diff and write your own summary. A second opinion is the same brief on a different model.
-- Give a fix round or follow-up to a fresh subagent with the original brief, later directives, and the prior report and branch. Resume the old subagent only when its checkout, uncommitted changes, or running process would be costly to move.
+Before briefing a subagent or dispatching work in another repo, read `delegating.md` beside this SKILL.md (`${CLAUDE_SKILL_DIR}/delegating.md`). A reviewer that a skill dispatches with its own prompt (`review`, `no-comments`) follows that skill instead. You own every subagent's work: review its diff and write your own summary.
 
 ## Evidence
 
@@ -116,7 +110,3 @@ Every claim in the progress file and in reports carries its evidence (command an
 - Each claim carries its evidence or the _speculation_ mark.
 - Hand the user a check only when you lack the access or authority to run it, and name which.
 - End with the decisions waiting on the user; omit the section when there are none.
-
-## Cross-repo work
-
-Keep one progress file per repo, each in that repo's `.scratch/<task>/`. List the others under **Repos** in every file. Dispatch work in another repo to its own agent session (Orca where available) with `/lyc-mode <path to that repo's progress file>`.
