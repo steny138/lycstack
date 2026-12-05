@@ -34,7 +34,7 @@ If none exists, ask the user. If they confirm there is none, skip the Spec axis 
 
 Collect every file that documents how code is written here: `CLAUDE.md`, `AGENTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, and similar.
 
-The Standards axis also carries a smell baseline that applies even when the repo documents nothing. It lives in `reviewer.md` beside this SKILL.md, which the subagents read; you do not need it to dispatch.
+The Standards axis also carries a smell baseline that applies even when the repo documents nothing. It lives in `reviewer.md` beside this SKILL.md, which the subagents read.
 
 ## 4. Size the diff
 

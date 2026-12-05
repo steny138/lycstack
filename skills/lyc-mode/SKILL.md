@@ -24,7 +24,7 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 
 - Request with a reading that would change scope, behavior, or architecture → `grill-with-docs`, before any code.
 - Fuzzy or overloaded domain terms → `domain-modeling`.
-- Code → name the data shape before writing logic. Code across a function boundary, or a new module or interface → `architect`.
+- Code → name the data shape before writing logic. A change that follows an interview (`grill-with-docs` ran), or that you expect to exceed about 50 changed lines outside tests → `architect`.
 - Behavior change or bug fix with a cheap local test path → `tdd`. Without one, commit the closest executable check, red, before the fix.
 - A bug to reproduce and diagnose → `diagnosing-bugs`.
 - A fork you could settle by running something → `playbooks/prototype.md` instead of asking.

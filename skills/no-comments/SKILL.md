@@ -15,4 +15,4 @@ Use the caller's files or diff. Otherwise use the current diff against the base 
 ## Steps
 
 1. Search the scope (the added lines, when the scope is a diff) for comments, in the comment syntax of each language present, and for lint or type suppressions. With no hit, report `no comments in scope` and end the skill here. Done when the hits are listed or the skill has ended.
-2. On a hit, read `${CLAUDE_SKILL_DIR}/audit.md` (`audit.md` beside this SKILL.md) in full and follow it with the listed hits as its scope. Done when its report is written.
+2. On a hit, read `${CLAUDE_SKILL_DIR}/audit.md` (`audit.md` beside this SKILL.md) in full and follow it. Done when its report is written.

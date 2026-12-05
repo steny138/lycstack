@@ -1,9 +1,9 @@
 # <Task title>
 
-Hand-off record for agents: a new session starts at **Resume Here**. Update it when a task finishes, the playbook switches, or work stops. Never stage or commit this file. Write each fact once, on one line.
+Hand-off record for agents: a new session starts at **Resume Here**. Update it when a task finishes, the playbook switches, or work stops. Never stage or commit this file. Write each fact once.
 
 **Goal:** <the outcome in one sentence: what is true, and for whom, when this is done; for an investigation, the question with a checkable answer>
-**Authority:** <investigate only | fix | open PR> — <the user's words that granted it>
+**Authority:** <investigate only | fix | open PR> — <the user's words that granted it; rewrite when the user grants more>
 **Workspace:** <`git rev-parse --show-toplevel` of the worktree this file belongs to>
 **Branch:** <branch, or none>
 
@@ -27,7 +27,9 @@ Hand-off record for agents: a new session starts at **Resume Here**. Update it w
 
 ## Tasks
 
-1. **<playbook step>** (<pending | in-progress | done | blocked: what is needed and from whom | n/a: reason>). Skills read: <names, or none>. Evidence: `<command>` → <observed result>; commit `<sha>`
+### 1. <Playbook step> (<pending | in-progress | done | blocked | n/a: reason>)
+
+- Skills read: <names, or none>. Evidence: `<command>` → <observed result> (<path to saved output, if any>); commit `<sha>`. <When blocked: the evidence, and the decision or data needed and from whom.>
 
 ## Final Verification
 
@@ -37,6 +39,6 @@ Hand-off record for agents: a new session starts at **Resume Here**. Update it w
 
 ## Resume Here
 
-<The single next action, the files to inspect, and the gotchas the next session would hit. When a task is blocked, name it.>
+<The single next action, the files to inspect, and the gotchas the next session would hit, specific enough to start without re-reading the session. When a task is blocked, name it.>
 
 <Add a section below only when it has content: **Deviations** (a departure from the agreed plan that changes no scope, behavior, or contract, with the evidence that it is equivalent), **After Completion** (steps only a human performs, and the check that follows each), **Repos** (other repos in this task and the path of each one's progress file).>
