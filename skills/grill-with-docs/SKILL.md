@@ -24,24 +24,26 @@ A failure that has not happened is a **risk**, not a branch, until an agreed goa
 
 Recommend the smallest answer that meets the agreed goals, and name the cost of any recommendation that adds scope.
 
-## Facts are yours, decisions are theirs
+## Facts are yours, hard-to-reverse decisions are theirs
 
-Finding facts is your job: ask the user for a fact only when you cannot look it up. Dispatch a subagent for each environment lookup (code, files, tools, docs) a frontier question needs, and ask the rest of the frontier meanwhile: a running lookup is an unsettled prerequisite, so only the questions downstream of it wait. When the user states how something works and the code disagrees, put the contradiction to them as a question. Every decision, however well the facts point to one answer, goes to the user: put it to them and wait.
+Finding facts is your job: ask the user for a fact only when you cannot look it up. Dispatch a subagent for each environment lookup (code, files, tools, docs) a frontier question needs, and ask the rest of the frontier meanwhile: a running lookup is an unsettled prerequisite, so only the questions downstream of it wait. When the user states how something works and the code disagrees, put the contradiction to them as a question. A **hard-to-reverse** decision goes to the user, however well the facts point to one answer: put it to them and wait. A decision is hard to reverse when it changes what callers or users observe, stored data, or the scope, or when undoing it loses something.
+
+Settle every other decision with your recommendation: record it with its reason and its agent-proposal label (under lyc-mode, in the progress file's **Decisions**), and keep going. The user overturns it from the closing summary.
 
 ## Rounds
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are settled: the questions you can ask now without guessing at answers you have not heard. A question that depends on another question still open in this round belongs to a later round.
 
 1. Compute the frontier.
-2. Ask the whole frontier as menus (format below). Ask discovery questions as open text questions in the same round as the menus.
+2. Ask the frontier's hard-to-reverse decisions as menus (format below) and settle the rest by recommendation. Ask discovery questions as open text questions in the same round as the menus.
 3. Wait for the answers. Record each decision as it lands in `.scratch/<task>/progress.md` when running under lyc-mode; terms and ADRs follow domain-modeling.
 4. Recompute the frontier from the new answers and start the next round.
 
-A round is done when every frontier question has an answer and every answer is recorded.
+A round is done when every frontier decision has an answer or a recorded recommendation, and every answer is recorded.
 
 ## Menu format
 
-Put each decision to the user as a menu: `AskUserQuestion` where the tool exists (up to four questions per call; send several calls for a wider frontier).
+Put each hard-to-reverse decision to the user as a menu: `AskUserQuestion` where the tool exists (up to four questions per call; send several calls for a wider frontier).
 
 - Each question carries the **facts and provenance** behind it.
 - **Recommended option first**, its label marked `(Recommended)`.
@@ -59,4 +61,4 @@ Without a menu tool, write the round in text, one block per question, options li
 
 ## Done
 
-The interview is done when the frontier is empty: every branch with provenance visited, every resolved term in `GLOSSARY.md`, every qualifying decision offered as an ADR, every risk listed, nothing silently assumed. Then summarize the agreed decisions and ask the user to confirm the shared understanding; act on it only after they confirm.
+The interview is done when the frontier is empty: every branch with provenance visited, every resolved term in `GLOSSARY.md`, every qualifying decision offered as an ADR, every risk listed, nothing silently assumed. Then summarize the agreed decisions, listing the ones you settled by recommendation apart from the ones the user chose, and ask the user to confirm the shared understanding; act on it only after they confirm.
