@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Two-axis review of a diff since a fixed point: Standards and Spec, run as parallel subagents and reported side by side."
+description: "Two-axis review of a diff since a fixed point: Standards and Spec, reported side by side by parallel subagents, or by one for a small diff."
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,7 @@ Review the diff between `HEAD` and a fixed point along two axes:
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement what was asked?
 
-Each axis runs in its own **parallel subagent** so neither pollutes the other's context; this skill then aggregates.
+Each axis runs in its own **parallel subagent** so neither pollutes the other's context. A **small diff** (step 4) gets one subagent that carries both. This skill then aggregates.
 
 ## 1. Pin the fixed point
 
@@ -54,9 +54,22 @@ Each smell reads _what it is_ → _fix_:
 - **Middle Man**: a class or function that mostly delegates. → cut it, call the target directly.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → composition instead of inheritance.
 
-## 4. Dispatch both subagents in parallel
+## 4. Size the diff
 
-Launch both in one message with the Agent tool; when step 2 skipped the Spec axis, launch only Standards and keep the "no spec available" line in the report. Tell each to do the work itself and spawn no further agents.
+A **small diff** meets both conditions; any other diff is a **full diff**:
+
+- `git diff --numstat <fixed-point>...HEAD` sums to at most 50 added plus deleted lines once test files and documentation for people (a README, a changelog) are left out. A file an agent or a program executes, such as a skill, a playbook, or a config file, counts.
+- The requirement needed no interview: `grill-with-docs` did not run for this work. Under lyc-mode, no task in the progress file lists it under **Skills read**.
+
+A condition you cannot read counts as unmet. Done when the tier and both facts are written down for step 6.
+
+## 5. Dispatch
+
+Tell every subagent to do the work itself and spawn no further agents.
+
+**Full diff:** launch one subagent per axis, both in one message with the Agent tool; when step 2 skipped the Spec axis, launch only Standards and keep the "no spec available" line in the report.
+
+**Small diff:** launch one subagent whose prompt carries both prompts below and asks for the two reports under `## Standards` and `## Spec`. When step 2 skipped the Spec axis, it carries the Standards prompt alone.
 
 **Standards prompt** carries the diff command and commit list, the standards files from step 3, the smell baseline pasted in full (the subagent has no other access to it), and this brief: "Report, per file/hunk, (a) every place the diff violates a documented standard, citing the file and rule; (b) any baseline smell, named, with the hunk quoted. A documented-standard breach may be a hard violation; a baseline smell is always a judgement call; a documented standard overrides the baseline. Skip what tooling enforces. Under 400 words."
 
@@ -64,8 +77,8 @@ Launch both in one message with the Agent tool; when step 2 skipped the Spec axi
 
 Done when every dispatched subagent has returned.
 
-## 5. Aggregate
+## 6. Aggregate
 
-Present the reports under `## Standards` and `## Spec`, verbatim or lightly cleaned, each axis kept separate and in its own order. End with one line: findings per axis and the worst issue within each axis. A change can pass one axis and fail the other (right conventions, wrong feature; right feature, broken conventions), so each axis gets its own verdict and no cross-axis winner.
+Open with the tier and the two facts from step 4. Present the reports under `## Standards` and `## Spec`, verbatim or lightly cleaned, each axis kept separate and in its own order. End with one line: findings per axis and the worst issue within each axis. A change can pass one axis and fail the other (right conventions, wrong feature; right feature, broken conventions), so each axis gets its own verdict and no cross-axis winner.
 
 When the progress file exists, record the result under **Final Verification → Code review**.
