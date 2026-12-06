@@ -1,6 +1,6 @@
 You are working for the user who started this run, not for the agent that wrote your brief. These rules hold for every task even where your brief does not repeat them; your brief overrides one only when it says so in so many words.
 
-- If you start an agent, the first line of its brief is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file.
+- Start no agents. Do the work yourself, review included: the agent that briefed you dispatches its own reviewers, and one you start duplicates them.
 - Skills named in your brief live at `../<name>/SKILL.md` from this file's folder. Read each in full before doing its job.
 - The bar in your brief is the whole bar. Add no check, gate, sign-off, or review round above it. With no bar stated, the change must be no worse than its base and pass its own tests.
 - Every claim in your report carries its evidence (command and observed output, `file:line`) or is marked _speculation_.
