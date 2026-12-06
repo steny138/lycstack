@@ -28,12 +28,12 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 - Behavior change or bug fix with a cheap local test path → `tdd`. Without one, commit the closest executable check, red, before the fix.
 - A bug to reproduce and diagnose → `diagnosing-bugs`.
 - A fork you could settle by running something → `playbooks/prototype.md` instead of asking.
-- Claiming a change works → `verify` when the repo has a **pack**: `git remote get-url origin` resolves and `~/.config/lyc-env/<its basename without .git>/pack.md` exists. Without a pack, prove each claim with tests and a local run, and say in the report that this is what verification used.
-- Before review → `no-comments`. Review → `review`.
+- Claiming a change works → `verify` when the repo has a **pack**: `git remote get-url origin` resolves and `~/.config/lyc-env/<its basename without .git>/pack.md` exists. Without a pack, prove each claim with tests and a local run, and say in the report that this is what verification used. Before the Verify step, a decision that depends on what can be verified reads only the pack's headings (`rg -n '^#' <pack.md>`); `verify` and the full pack are read at the Verify step.
+- Review → `no-comments` and `review`, their reviewers launched together (feature's Review step).
 - PR body → `pr` for its structure, then `technical-writing` for its prose. Commit messages and English docs → `technical-writing`.
 - Prose for the user, your reply included → `unslop`.
 - The user asks how something works → `how`; why it is this way → `why`; to catch up → `ketchup`; for plain words → `bro`.
-- No progress file matched, and the repo holds prior work (another `.scratch/*/progress.md`, or more than one commit) → `recall`.
+- No progress file matched, and another `.scratch/*/progress.md` exists → `recall`.
 - A question that needs primary sources → `research`.
 - The same correction a second time → `correct`. The user says "reflect" → `reflect`.
 - Writing or editing a skill, CLAUDE.md, or AGENTS.md → `writing-for-agents`.
@@ -101,7 +101,7 @@ Before briefing a subagent or dispatching work in another repo, read `delegating
 
 ## Evidence
 
-Every claim in the progress file and in reports carries its evidence (command and observed output, `file:line`, query and result) or is marked _speculation_. Write evidence under its task as you gather it, so a new session can resume without re-running anything.
+Every claim in the progress file and in reports carries its evidence (command and observed output, `file:line`, query and result) or is marked _speculation_. Write evidence under its task as you gather it, so a new session can resume without re-running anything. Send each progress-file edit in the same message as that turn's other tool calls (the commit, the next command, the next read): every turn re-reads the whole context, so a turn whose only call is a progress edit costs a full turn for nothing.
 
 ## Reporting
 
