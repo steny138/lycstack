@@ -11,4 +11,4 @@ Read from `SKILL.md` beside this file before briefing a subagent or dispatching 
 
 ## Cross-repo work
 
-Keep one progress file per repo, each in that repo's `.scratch/<task>/`. List the others under **Repos** in every file. Dispatch work in another repo to its own agent session (Orca where available) with `/lyc-mode <path to that repo's progress file>`.
+Each repo is owned by its own agent session (Orca where available), and that session is the only source of facts about it: file contents, branch state, the interface contract. Launch it with `/lyc-mode <brief>`, the brief naming your progress file; it creates its own progress file in its repo's `.scratch/<task>/` and reports back with the path. Each side lists the other repo and its progress file under **Repos**. For anything you or your subagents need from that repo, ask its session and work from its report; brief subagents with the report, not the repo path. Your reads, git commands, and writes stay in your own repo.

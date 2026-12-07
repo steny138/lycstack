@@ -11,7 +11,7 @@ Prove each claim a change makes with an observation you ran yourself, and leave 
 
 - **dev and qat only.** Every URL, database, and log endpoint comes from the pack, and the pack holds only dev and qat. Production investigation belongs to other skills.
 - **Secrets stay in files.** Connection strings, tokens, and passwords pass through files and environment variables; filter every output (`jq`, LogsQL `| fields`) so none reaches the transcript or the evidence.
-- **Write only through the product.** Create data the way a user does, through the feature's own API, with the test accounts the pack names. The database is read-only. Delete only what this run created.
+- **Write only through the product.** Create data the way a user does, through the feature's own API, with the test accounts the pack names. The database is read-only. Delete only what this run created. A probe sent to draw a rejection is a write whenever the rejection fails to come: send one only after reading the code that is deployed there shows the rejection is certain, and only where a success and the data it leaves are acceptable.
 - **Hands and authority stay human.** A step the pack lists under human-only (a real-device payment, a deploy) is asked for with the exact check you will run once the user reports it done.
 
 ## 1. Load the pack
