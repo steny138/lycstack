@@ -22,6 +22,8 @@ jobs:
           BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
       - name: Repo rules catch past mistakes
         run: bash tests/check.test.sh
+      - name: Skill scripts
+        run: bash tests/progress.test.sh
       - name: Plugin manifests
         run: |
           claude plugin validate .

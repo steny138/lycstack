@@ -16,7 +16,7 @@ Prove each claim a change makes with an observation you ran yourself, and leave 
 
 ## 1. Load the pack
 
-The project key is the basename of `git remote get-url origin` without `.git`, so every worktree of a repo shares one pack. Read `~/.config/lyc-env/<project>/pack.md`. With no pack, stop and tell the user to run `/setup-verify` in this repo.
+Run `bash ${CLAUDE_SKILL_DIR}/scripts/pack.sh`, in the `scripts/` folder beside this SKILL.md. It prints the pack's path, `~/.config/lyc-env/<project>/pack.md`, where `<project>` is the basename of the origin remote without `.git`, so every worktree of a repo shares one pack. Read that file. When it prints `none`, stop and tell the user to run `/setup-verify` in this repo.
 
 ## 2. List the claims
 
