@@ -6,7 +6,7 @@ Public repo: commit nothing company-internal (service names, hostnames, internal
 
 Two kinds of Claude Code plugin, each listed in `.claude-plugin/marketplace.json`:
 
-- The skills plugin at the repo root. Each skill lives at `skills/<name>/` and is listed in `.claude-plugin/plugin.json`; `agents/openai.yaml` beside a skill describes it for Codex.
+- The skills plugin at the repo root. Each skill lives at `skills/<name>/` and is listed in `.claude-plugin/plugin.json`; `agents/openai.yaml` beside a skill describes it for Codex. Its `hooks/hooks.json` adds a Stop hook that runs `skills/lyc-mode/scripts/progress.sh gate`.
 - Mods at `mods/<name>/`: hooks plugins that change Claude Code's interface. Each has its own `.claude-plugin/plugin.json` and is checked with `claude plugin validate mods/<name>` and `claude plugin test mods/<name>`.
 
 Skills compose by reading each other's files, as pstack does: `lyc-mode` is the router and names `../<name>/SKILL.md`; every skill except `verify` sets `disable-model-invocation: true`, so none costs context until read. A new skill joins the set by getting a trigger line in `skills/lyc-mode/SKILL.md`. Adapted work is credited in `THIRD_PARTY.md`.
