@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# The progress file of the current worktree and branch.
-#
-#   progress.sh open <slug>   Find or create .scratch/<slug>/progress.md, keep it git-ignored, print:
-#                               resume <path>   the file this worktree and branch already own (any slug)
-#                               created <path>  a new file from progress-template.md, bound to this checkout
-#                               taken <path>    <slug> belongs to another checkout (exit 3): pick another slug
-#                               other <path>    each progress file another checkout owns
-#   progress.sh gate          Stop hook. Reads the hook's JSON on stdin and blocks the stop when a progress
-#                             file of this checkout has every task done or n/a, yet Final Verification still
-#                             says pending.
 set -u
 
 TEMPLATE="$(cd "$(dirname "$0")/.." && pwd)/progress-template.md"
@@ -42,20 +32,14 @@ ensure_ignored() {
 }
 
 open() {
-  local slug=${1:?usage: progress.sh open <slug>} path file owned=''
+  local slug=${1:?usage: progress.sh open <slug>} path
   checkout || { printf 'not inside a git worktree\n' >&2; return 1; }
   path=$root/.scratch/$slug/progress.md
-  while IFS= read -r file; do
-    owned_by_checkout "$file" && { owned=$file; break; }
-  done < <(progress_files)
-  if [ -n "$owned" ]; then
-    ensure_ignored "$owned" || return 1
-    printf 'resume %s\n' "$owned"
-    return 0
-  fi
   if [ -f "$path" ]; then
-    printf 'taken %s\n' "$path"
-    return 3
+    owned_by_checkout "$path" || { printf 'taken %s\n' "$path"; return 3; }
+    ensure_ignored "$path" || return 1
+    printf 'resume %s\n' "$path"
+    return 0
   fi
   mkdir -p "$(dirname "$path")"
   ensure_ignored "$path" || return 1
@@ -65,7 +49,6 @@ open() {
   return 0
 }
 
-# Prints "unfinished" when a task is not done or n/a, "none" with no tasks, else "finished".
 task_state() {
   perl -CSD -ne '
     if (/^###\s+\d+\.\s*.*?\s*[(\x{FF08}]([^)\x{FF09}]*)[)\x{FF09}]\s*$/) {
@@ -78,7 +61,7 @@ task_state() {
 }
 
 verification_pending() {
-  awk '/^## Final Verification/ { inside = 1; next } /^## / { inside = 0 } inside' "$1" | grep -qw pending
+  awk '/^## Final Verification/ { inside = 1; next } /^## / { inside = 0 } inside' "$1" | grep -qE '^[[:space:]]*- (Verify|Code review):[[:space:]]*pending\b'
 }
 
 gate() {

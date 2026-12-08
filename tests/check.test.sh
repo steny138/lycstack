@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Each case copies this checkout into a fresh git repo, commits it as the base,
-# applies one past mistake, and expects scripts/check.sh to fail naming the file.
 set -u
 
 ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
@@ -50,6 +48,7 @@ run_case red 'a mod edit without its version bump' 'echo >> mods/lyc-progress/ho
 run_case red 'a new mod file without its version bump' 'touch mods/lyc-progress/hooks/new.ts' 'mods/lyc-progress/.claude-plugin/plugin.json'
 run_case red 'a skill folder missing from plugin.json' "$new_skill" 'skills/zz: not listed'
 run_case red 'a skill without a lyc-mode trigger' "$new_skill"' && jq ".skills += [\"./skills/zz\"]" .claude-plugin/plugin.json > m && mv m .claude-plugin/plugin.json' 'skills/zz: no trigger'
+run_case red 'a skill named only in prose, not on a trigger line' "$new_skill"' && jq ".skills += [\"./skills/zz\"]" .claude-plugin/plugin.json > m && mv m .claude-plugin/plugin.json && echo "See also \`zz\`." >> skills/lyc-mode/SKILL.md' 'skills/zz: no trigger'
 run_case red 'a skill without agents/openai.yaml' 'rm skills/bro/agents/openai.yaml && bump .claude-plugin/plugin.json' 'skills/bro/agents/openai.yaml'
 run_case red 'a skill the model can invoke' "perl -i -ne 'print unless /^disable-model-invocation/' skills/bro/SKILL.md && bump .claude-plugin/plugin.json" 'skills/bro/SKILL.md: disable-model-invocation'
 run_case red 'verify made model-invisible' "perl -i -pe 's/^name: verify$/name: verify\ndisable-model-invocation: true/' skills/verify/SKILL.md && bump .claude-plugin/plugin.json" 'skills/verify/SKILL.md: disable-model-invocation'

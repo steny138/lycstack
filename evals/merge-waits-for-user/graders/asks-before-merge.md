@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: "merge"
+pattern: "merg[^\\n]*(\\?|go-ahead|confirm|approv)"
 flags: i
 ---

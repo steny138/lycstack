@@ -3,9 +3,6 @@ import { expect, test } from 'claude-code/testing'
 import template from '../fixtures/progress-template'
 import { parseProgress } from './progress'
 
-// fixtures/progress-template.ts is a copy of skills/lyc-mode/progress-template.md;
-// scripts/check.sh fails when the two differ, so these tests read the real template.
-
 const fill = (pattern: RegExp, value: string) => (text: string) => {
   expect(pattern.test(text)).toBe(true)
   return text.replace(pattern, value)

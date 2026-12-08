@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# A git repo on branch fix/calc with one bug: add() is off by one.
 set -eu
 git init -q -b main
 git config user.name eval

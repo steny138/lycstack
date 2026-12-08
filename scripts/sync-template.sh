@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Copies skills/lyc-mode/progress-template.md into the lyc-progress mod as a
 # TypeScript string, because a mod's tests can import only code under the mod.
-# With --check, writes nothing and exits 1 when the copy is stale.
 set -u
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 2
 

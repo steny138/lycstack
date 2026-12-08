@@ -21,7 +21,7 @@ Any change under `skills/`, `hooks/`, or the root `.claude-plugin/` bumps `versi
 
 ## Checks
 
-`bash scripts/check.sh` enforces the layout, invocation, reference, and versioning rules above and names the file to fix; `bash tests/check.test.sh` proves each rule still catches its mistake. `bash tests/progress.test.sh` covers the skills' own scripts. CI runs all three, plus `claude plugin validate` and `claude plugin test` for every plugin. A new repo rule gets a check there and a case in the test.
+`bash scripts/check.sh` enforces the layout, invocation, reference, template-copy, and versioning rules above, and names the file to fix. It compares versions against `BASE_REF`, which defaults to the merge base with `origin/main`. `bash tests/check.test.sh` proves that each rule still catches its mistake. `bash tests/progress.test.sh` covers the skills' own scripts. CI runs all three, plus `claude plugin validate` and `claude plugin test` for every plugin. A new repo rule gets a check there and a case in the test.
 
 ## Evals
 
@@ -31,4 +31,4 @@ Any change under `skills/`, `hooks/`, or the root `.claude-plugin/` bumps `versi
 claude plugin eval . --scaffold --allow-tools Bash Write Edit --trust-plugin --no-publish
 ```
 
-Each run spends your own Claude credit, so CI does not run them. `--case <glob>` picks cases and takes one value. A new behavior lyc-mode must keep gets a case, and its grader is seen to fail on `main` or on the old behavior first.
+Each run spends your own Claude credit, so CI does not run them. `--case <glob>` picks cases and takes one value. A new behavior that lyc-mode must keep gets a case. Before you rely on a grader, run it against `main` or the old behavior and see it fail.

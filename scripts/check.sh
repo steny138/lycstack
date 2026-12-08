@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
-# Repo rules from CLAUDE.md, checked. Prints one line per violation, naming the
-# file to fix, and exits 1 when there is any. BASE_REF is the commit the version
-# check compares against (default: the merge base with origin/main).
 set -u
 
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 2
 
-MODEL_INVOCABLE='verify'
 ROUTER='skills/lyc-mode/SKILL.md'
 failed=0
 
@@ -30,11 +26,11 @@ check_skills() {
     [ -f "$dir/agents/openai.yaml" ] || fail "$dir/agents/openai.yaml: missing; every skill describes itself for Codex"
     if [ "$name" != lyc-mode ]; then
       case $name in
-        principle-*) grep -qF "**${name#principle-}**" "$ROUTER" ;;
-        *) grep -qF "\`$name\`" "$ROUTER" ;;
+        principle-*) grep -qE "^- \*\*${name#principle-}\*\* —" "$ROUTER" ;;
+        *) grep -qE "^- .*→.*\`$name\`" "$ROUTER" ;;
       esac || fail "$dir: no trigger line in $ROUTER"
     fi
-    if printf '%s\n' "$MODEL_INVOCABLE" | grep -qxF "$name"; then
+    if [ "$name" = verify ]; then
       frontmatter "$skill" | grep -qx 'disable-model-invocation: true' && fail "$skill: disable-model-invocation must be absent; $name is invoked by the model"
     else
       frontmatter "$skill" | grep -qx 'disable-model-invocation: true' || fail "$skill: disable-model-invocation: true is missing"
@@ -86,14 +82,14 @@ check_versions() {
   done
 }
 
-check_copies() {
+check_template_copy() {
   local out
   out=$(bash scripts/sync-template.sh --check) || fail "$out"
 }
 
 check_skills
 check_references
-check_copies
+check_template_copy
 check_versions
 
 exit $failed

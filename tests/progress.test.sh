@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Drives skills/lyc-mode/scripts/progress.sh and skills/verify/scripts/pack.sh
-# in throwaway git repos and checks what they print and leave behind.
 set -u
 
 ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
@@ -26,7 +24,6 @@ expect() {
 }
 
 progress_file() {
-  # $1 dir, $2 slug, $3 workspace, $4 branch, $5 task statuses, $6 final verification lines
   mkdir -p "$1/.scratch/$2"
   {
     printf '# t\n\n**Workspace:** %s\n**Branch:** %s\n\n## Tasks\n\n' "$3" "$4"
@@ -40,7 +37,6 @@ gate() {
   printf '{"cwd":"%s","stop_hook_active":%s}' "$1" "${2:-false}" | bash "$PROGRESS" gate
 }
 
-# open
 d=$(repo)
 out=$(cd "$d" && bash "$PROGRESS" open auth-fix)
 expect 'open creates the file for this checkout' "$out" "created $d/.scratch/auth-fix/progress.md"
@@ -49,8 +45,9 @@ expect 'the new file names this worktree and branch' \
   "$(printf '**Workspace:** %s\n**Branch:** feat/x' "$d")"
 expect 'the new file is git-ignored' "$(cd "$d" && git check-ignore .scratch/auth-fix/progress.md)" '.scratch/auth-fix/progress.md'
 expect 'open again resumes it' "$(cd "$d" && bash "$PROGRESS" open auth-fix)" "resume $d/.scratch/auth-fix/progress.md"
-expect 'open under another slug resumes the file this checkout owns' \
-  "$(cd "$d" && bash "$PROGRESS" open other-name)" "resume $d/.scratch/auth-fix/progress.md"
+expect 'open under another slug starts a new file and lists the existing one' \
+  "$(cd "$d" && bash "$PROGRESS" open other-name)" \
+  "$(printf 'created %s/.scratch/other-name/progress.md\nother %s/.scratch/auth-fix/progress.md' "$d" "$d")"
 
 d=$(repo)
 progress_file "$d" old /elsewhere feat/x 'done' 'x'
@@ -64,7 +61,6 @@ d=$(repo)
 git -C "$d" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m x && git -C "$d" checkout -q --detach
 expect 'a checkout with no branch writes none' "$(cd "$d" && bash "$PROGRESS" open x >/dev/null && grep '^\*\*Branch:\*\*' .scratch/x/progress.md)" '**Branch:** none'
 
-# gate
 d=$(repo)
 progress_file "$d" t "$d" feat/x 'done n/a' '- Verify: pending'
 expect 'gate blocks when every task is done but verification is pending' \
@@ -77,6 +73,8 @@ progress_file "$d" t "$d" feat/x 'done in-progress' '- Verify: pending'
 expect 'gate passes work still in progress' "$(gate "$d")" ''
 progress_file "$d" t "$d" feat/x 'done n/a' '- Verify: n/a: no code change'
 expect 'gate passes finished work' "$(gate "$d")" ''
+progress_file "$d" t "$d" feat/x 'done' "$(printf -- '- Verify:\n  - AC1: pass — no pending migrations left\n- Code review: none')"
+expect 'gate reads the status, not the word pending in a filled line' "$(gate "$d")" ''
 progress_file "$d" t /elsewhere feat/x 'done' '- Verify: pending'
 expect 'gate ignores a file another checkout owns' "$(gate "$d")" ''
 expect 'gate passes outside a git repo' "$(gate "$(mktemp -d)")" ''
@@ -86,7 +84,6 @@ printf '### 1. 收尾（done，已確認）\n\n## Final Verification\n\n- Verify
 printf '**Workspace:** `%s`\n**Branch:** feat/x\n' "$d" | cat - "$d/.scratch/u/progress.md" >"$d/.scratch/u/p" && mv "$d/.scratch/u/p" "$d/.scratch/u/progress.md"
 expect 'gate reads full-width parentheses and a backticked workspace' "$(gate "$d" | jq -r .decision)" 'block'
 
-# pack
 h=$(mktemp -d)
 d=$(repo)
 git -C "$d" remote add origin https://github.com/acme/Shop.Api.git
