@@ -9,9 +9,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Check out
+        run: |
+          git clone --quiet "https://github.com/${{ github.repository }}" .
+          git checkout --quiet "${{ github.head_ref || github.ref_name }}"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
