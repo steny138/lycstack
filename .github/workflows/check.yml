@@ -1,0 +1,33 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        run: |
+          git clone --quiet "https://github.com/${{ github.repository }}" .
+          git checkout --quiet "${{ github.head_ref || github.ref_name }}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Repo rules
+        run: bash scripts/check.sh
+        env:
+          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+      - name: Repo rules catch past mistakes
+        run: bash tests/check.test.sh
+      - name: Skill scripts
+        run: bash tests/progress.test.sh
+      - name: Plugin manifests
+        run: |
+          claude plugin validate .
+          for mod in mods/*/; do claude plugin validate "$mod"; done
+      - name: Mod tests
+        run: for mod in mods/*/; do claude plugin test "$mod"; done

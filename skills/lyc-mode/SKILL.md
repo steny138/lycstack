@@ -14,7 +14,12 @@ lycstack's other skills live at `../<name>/SKILL.md` from this file. When a trig
 
 1. Restate the goal as an outcome in one sentence: what is true, and for whom, when this is done. The smallest change that reaches it is chosen later, once the code is traced (feature's Shape step, bug-fix's Root cause).
 2. Pick the playbook from **Playbooks** below.
-3. Find the progress file at `.scratch/<task>/progress.md` in the current repo (`<task>` is a short kebab-case slug of the goal). It matches only when its **Workspace** and **Branch** name the current worktree and branch (`git rev-parse --show-toplevel`, `git branch --show-current`); one that names another belongs to a different task, so create a new file instead of rebinding it. On a match, keep every task and its evidence and resume from **Resume Here**, or, when that pointer is stale, from the first task whose status and evidence show it unfinished. When the request is to continue earlier work ("continue", a session ID, a bare pointer to a progress file), the playbook is `session-pickup` even when the progress file matches: follow it before the routed playbook. Otherwise create the file from [`progress-template.md`](progress-template.md) beside this SKILL.md. Either way, run `git check-ignore` on the progress file; when it is not ignored, add `/.scratch/` to `$(git rev-parse --git-path info/exclude)` and check again. Never stage it.
+3. Open the progress file with `bash ${CLAUDE_SKILL_DIR}/scripts/progress.sh open <task>`, in the `scripts/` folder beside this SKILL.md. `<task>` is a short kebab-case slug of the goal. The script keeps `.scratch/<task>/progress.md` git-ignored and prints one of these lines:
+   - `resume <path>`: the file exists and names this worktree and branch. Keep every task and its evidence, and resume from **Resume Here**. When that pointer is stale, resume from the first task whose status and evidence show it unfinished.
+   - `created <path>`: a new file from [`progress-template.md`](progress-template.md), with **Workspace** and **Branch** filled. Each `other <path>` line after it is a progress file under another slug.
+   - `taken <path>`: another checkout owns that slug. Pick another slug.
+
+   When the request is to continue earlier work ("continue", a session ID, a bare pointer to a progress file), the playbook is `session-pickup`, even on `resume`. Follow it before the routed playbook. Never stage the progress file.
 4. Open `playbooks/<name>.md` beside this SKILL.md and copy its steps both into the todo list and as tasks under **Tasks** in the progress file. On a resume, rebuild the todo list from the recorded tasks and their statuses instead; append tasks only for a playbook switch.
 5. Record in the progress file how far the user authorized you (see **Authority**).
 
@@ -28,12 +33,12 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 - Behavior change or bug fix with a cheap local test path → `tdd`. Without one, commit the closest executable check, red, before the fix.
 - A bug to reproduce and diagnose → `diagnosing-bugs`.
 - A fork you could settle by running something → `playbooks/prototype.md` instead of asking.
-- Claiming a change works → `verify` when the repo has a **pack**: `git remote get-url origin` resolves and `~/.config/lyc-env/<its basename without .git>/pack.md` exists. Without a pack, prove each claim with tests and a local run, and say in the report that this is what verification used. Before the Verify step, a decision that depends on what can be verified reads only the pack's headings (`rg -n '^#' <pack.md>`); `verify` and the full pack are read at the Verify step.
+- Claiming a change works → `verify` when the repo has a **pack**: `bash ${CLAUDE_SKILL_DIR}/../verify/scripts/pack.sh`, in the verify skill's `scripts/` folder, prints the pack's path. Its output starts with `none` when there is no pack. Without a pack, prove each claim with tests and a local run, and say in the report that this is what verification used and that `setup-verify` builds a pack. Before the Verify step, a decision that depends on what can be verified reads only the pack's headings (`rg -n '^#' <pack.md>`); `verify` and the full pack are read at the Verify step.
 - Review → `no-comments` and `review`, their reviewers launched together (feature's Review step).
 - PR body → `pr` for its structure, then `technical-writing` for its prose. Commit messages and English docs → `technical-writing`.
 - Prose for the user, your reply included → `unslop`.
 - The user asks how something works → `how`; why it is this way → `why`; to catch up → `ketchup`; for plain words → `bro`.
-- No progress file matched, and another `.scratch/*/progress.md` exists → `recall`.
+- `progress.sh open` printed `created` and at least one `other` line → `recall`.
 - A question that needs primary sources → `research`.
 - The same correction a second time → `correct`. The user says "reflect" → `reflect`.
 - Writing or editing a skill, CLAUDE.md, or AGENTS.md → `writing-for-agents`.
