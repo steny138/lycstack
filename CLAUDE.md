@@ -17,4 +17,8 @@ Inside a SKILL.md, reach the skill's own files through `${CLAUDE_SKILL_DIR}` (fo
 
 ## Versioning
 
-Any change under `skills/` or the root `.claude-plugin/` bumps `version` in `.claude-plugin/plugin.json` in the same commit; a change under `mods/<name>/` bumps that mod's own `.claude-plugin/plugin.json` instead. Patch for a fix or wording, minor for a new skill or behavior, major for a breaking rewrite.
+Any change under `skills/`, `hooks/`, or the root `.claude-plugin/` bumps `version` in `.claude-plugin/plugin.json` in the same commit; a change under `mods/<name>/` bumps that mod's own `.claude-plugin/plugin.json` instead. Patch for a fix or wording, minor for a new skill or behavior, major for a breaking rewrite.
+
+## Checks
+
+`bash scripts/check.sh` enforces the layout, invocation, reference, and versioning rules above and names the file to fix; `bash tests/check.test.sh` proves each rule still catches its mistake. CI runs both, plus `claude plugin validate` and `claude plugin test` for every plugin. A new repo rule gets a check there and a case in the test.

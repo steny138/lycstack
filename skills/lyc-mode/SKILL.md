@@ -28,7 +28,7 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 - Behavior change or bug fix with a cheap local test path → `tdd`. Without one, commit the closest executable check, red, before the fix.
 - A bug to reproduce and diagnose → `diagnosing-bugs`.
 - A fork you could settle by running something → `playbooks/prototype.md` instead of asking.
-- Claiming a change works → `verify` when the repo has a **pack**: `git remote get-url origin` resolves and `~/.config/lyc-env/<its basename without .git>/pack.md` exists. Without a pack, prove each claim with tests and a local run, and say in the report that this is what verification used. Before the Verify step, a decision that depends on what can be verified reads only the pack's headings (`rg -n '^#' <pack.md>`); `verify` and the full pack are read at the Verify step.
+- Claiming a change works → `verify` when the repo has a **pack**: `git remote get-url origin` resolves and `~/.config/lyc-env/<its basename without .git>/pack.md` exists. Without a pack, prove each claim with tests and a local run, and say in the report that this is what verification used and that `setup-verify` builds a pack. Before the Verify step, a decision that depends on what can be verified reads only the pack's headings (`rg -n '^#' <pack.md>`); `verify` and the full pack are read at the Verify step.
 - Review → `no-comments` and `review`, their reviewers launched together (feature's Review step).
 - PR body → `pr` for its structure, then `technical-writing` for its prose. Commit messages and English docs → `technical-writing`.
 - Prose for the user, your reply included → `unslop`.
