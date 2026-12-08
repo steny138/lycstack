@@ -65,7 +65,7 @@ version_at() {
 check_version() {
   local base=$1 manifest=$2
   shift 2
-  [ -n "$(git diff --name-only "$base" -- "$@")" ] || return 0
+  [ -n "$(git diff --name-only "$base" -- "$@"; git ls-files --others --exclude-standard -- "$@")" ] || return 0
   local before
   before=$(version_at "$base" "$manifest")
   [ -n "$before" ] || return 0
@@ -86,8 +86,14 @@ check_versions() {
   done
 }
 
+check_copies() {
+  local out
+  out=$(bash scripts/sync-template.sh --check) || fail "$out"
+}
+
 check_skills
 check_references
+check_copies
 check_versions
 
 exit $failed
