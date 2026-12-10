@@ -14,6 +14,7 @@ Map the plan as a **design tree**: every decision branches into the decisions th
 
 - a verified fact (the code, an incident, a protocol, a doc), with where you found it;
 - a goal or constraint the user stated;
+- a proposal someone else wrote and the request attached (a colleague's API draft, a flow chart): one input to weigh against the source requirement, not the agreed spec. Whether to adopt it, and which parts, is the user's decision;
 - your own proposal, labelled as yours. A proposal the user accepts becomes an agreed decision and keeps its agent-proposal label.
 
 **What and why come first.** When the user has not stated the problem, who has it, what counts as success, or what is out of scope, ask those in the first round, ahead of how-questions; skip what the request already states. This orders the questions without gating them: when the user starts from the how, follow them. Phrase success as observable acceptance criteria. Under lyc-mode they fill the progress file's **Contract**.
