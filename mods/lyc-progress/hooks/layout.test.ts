@@ -1,11 +1,29 @@
 import { expect, test } from 'claude-code/testing'
 
-import { displayWidth, layout, truncate } from './layout'
+import { displayWidth, foldedAt, layout, truncate } from './layout'
 
 test('focus layout splits space equally and keeps folded nodes', async () => {
   expect(layout(['讀取全部設定檔案', 'b', 'c', 'd', 'e'], 1, 100)).toEqual({ widths: [3, 40, 40, 2, 2], from: 0, to: 5, leftFolded: 1, rightFolded: 2, mode: 'focus' })
   expect(layout(['讀取全部設定檔案與建立資料模型驗證', 'b', 'c'], 0, 100)).toEqual({ widths: [40, 40, 3], from: 0, to: 3, leftFolded: 0, rightFolded: 1, mode: 'focus' })
   expect(layout(['讀取全部設定檔案', 'b', 'c', 'd', 'e'], 1, 50)).toEqual({ widths: [3, 21, 21, 2, 2], from: 0, to: 5, leftFolded: 1, rightFolded: 2, mode: 'focus' })
+})
+
+test('fold labels count finished and open tasks on each side, with room for the whole label', async () => {
+  const titles = ['讀取全部設定檔案', 'b', 'c', 'd', 'e', 'f']
+  const states = ['done', 'open', 'open', 'open', 'done', 'open'] as const
+  const grid = layout(titles, 2, 100, states)
+  expect(foldedAt(grid, 0, states)).toMatchObject({ label: '✓1●1', width: 5 })
+  expect(foldedAt(grid, 4, states)).toMatchObject({ label: '+1✓1', width: 5 })
+  expect(foldedAt(layout(titles, 2, 100), 0)?.label).toBe('✓2')
+  expect(foldedAt(layout(titles, 2, 100), 4)?.label).toBe('+2')
+})
+
+test('fold labels count n/a tasks apart from done ones', async () => {
+  const titles = ['讀取全部設定檔案', 'b', 'c', 'd', 'e', 'f', 'g']
+  const states = ['done', 'skipped', 'open', 'open', 'open', 'skipped', 'open'] as const
+  const grid = layout(titles, 2, 100, states)
+  expect(foldedAt(grid, 0, states)).toMatchObject({ label: '✓1⊘1', width: 5 })
+  expect(foldedAt(grid, 5, states)).toMatchObject({ label: '+2⊘1', width: 6 })
 })
 
 test('Chinese labels truncate within terminal columns', async () => {

@@ -188,6 +188,22 @@ test('a blocked task marks the band blocked', async ($, on) => {
   expect(await (await band()).find({ text: /⛔.*Shape/ })).toBeDefined()
 })
 
+test('a task reopened after later ones finished leaves those drawn as finished', async ($, on) => {
+  const { band } = await start($, on, { [PATH]: progress(['done', 'in-progress', 'done']) })
+  const drawn = await band()
+  expect(await drawn.find({ text: /▶.*Shape/ })).toBeDefined()
+  expect(await drawn.find({ text: /✓.*Build/ })).toBeDefined()
+  // Only the end of the track stays hollow: Build's node is filled.
+  expect(JSON.stringify(await drawn.drawn()).match(/○/g)?.length).toBe(1)
+})
+
+test('the stop sign marks the blocked task, while the current one keeps its arrow', async ($, on) => {
+  const { band } = await start($, on, { [PATH]: progress(['done', 'blocked', 'in-progress']) })
+  const drawn = await band()
+  expect(await drawn.find({ text: /⛔ Shape/ })).toBeDefined()
+  expect(await drawn.find({ text: /▶.*Build/ })).toBeDefined()
+})
+
 test('a completed file stays until the next prompt, then clears and is not bound again', async ($, on) => {
   const { band, clock, write } = await start($, on, { [PATH]: progress(['done', 'in-progress', 'pending']) })
   write(PATH, progress(['done', 'done', 'done']))
@@ -246,6 +262,13 @@ test('a cat that has drawn stays an Image through a dialog that takes the band',
   expect(types).not.toContain('Raster')
 })
 
+test('the cat keeps running on the current task while another task is blocked', async ($, on) => {
+  const { band, blits, clock } = await start($, on, { [PATH]: progress(['done', 'blocked', 'in-progress']) }, { surface: 'terminal' })
+  await band()
+  await clock.advance(400)
+  expect(blits.length).toBe(2)
+})
+
 test('a band drawn without a cat sends no blit', async ($, on) => {
   const { band, blits, clock } = await start($, on, { [PATH]: progress(['in-progress']) })
   await band()
@@ -275,6 +298,14 @@ test('a crowded Chinese file shows folded counts and both full focus titles', as
   expect(await band.find({ text: '+3' })).toBeDefined()
   expect(await band.find({ text: /▶ 0s 移除 Config 驗證$/ })).toBeDefined()
   expect(await band.find({ text: '補預設 CONTEXT.md 說明' })).toBeDefined()
+})
+
+test('an unticked task folded before the current one is counted apart', async ($, on) => {
+  const statuses = FOCUS_TITLES.map((_, i) => (i === 1 ? 'in-progress' : i < 6 ? 'done' : i === 6 ? 'in-progress' : 'pending'))
+  const { band } = await start($, on, { [PATH]: progress(statuses, { titles: FOCUS_TITLES }) })
+  const drawn = await band(200)
+  expect(await drawn.find({ text: '✓5●1' })).toBeDefined()
+  expect(await drawn.find({ text: /▶.*整理錯誤訊息格式$/ })).toBeDefined()
 })
 
 test('a finished file retains the last two titles with no remaining marker', async ($, on) => {

@@ -17,7 +17,7 @@ lycstack's other skills live at `../<name>/SKILL.md` from this file. When a trig
 3. Open the progress file with `bash ${CLAUDE_SKILL_DIR}/scripts/progress.sh open <task>`, in the `scripts/` folder beside this SKILL.md. `<task>` is a short kebab-case slug of the goal. The script keeps `.scratch/<task>/progress.md` git-ignored and prints one of these lines:
    - `resume <path>`: the file exists and names this worktree and branch. Keep every task and its evidence, and resume from **Resume Here**. When that pointer is stale, resume from the first task whose status and evidence show it unfinished.
    - `created <path>`: a new file from [`progress-template.md`](progress-template.md), with **Workspace** and **Branch** filled. Each `other <path>` line after it is a progress file under another slug.
-   - `taken <path>`: another checkout owns that slug. Pick another slug.
+   - `taken <path>`: another checkout owns that slug. Pick another slug, with one exception: when the playbook is `post-deploy` and the file's **Branch** is merged into this checkout (`git merge-base --is-ancestor <branch> HEAD`), or no longer exists and its PR reads merged, the file is the work to continue. Set its **Workspace** and **Branch** to this checkout, record the move under **Decisions**, and run `open` again.
 
    When the request is to continue earlier work ("continue", a session ID, a bare pointer to a progress file), the playbook is `session-pickup`, even on `resume`. Follow it before the routed playbook. Never stage the progress file.
 4. Open `playbooks/<name>.md` beside this SKILL.md and copy its steps both into the todo list and as tasks under **Tasks** in the progress file. On a resume, rebuild the todo list from the recorded tasks and their statuses instead; append tasks only for a playbook switch.
@@ -71,6 +71,7 @@ Read the leaf skill `../principle-<name>/SKILL.md` in full for any principle you
 | `prototype` | A design or behavior fork that running something settles | Recommendation with the throwaway artifact |
 | `session-pickup` | Resuming work another session started | Routed to the matching playbook |
 | `pause-safely` | The user asks to stop or pause | A checkpoint a cold start can resume |
+| `post-deploy` | The user reports a merge or deploy, or asks to check a merged change on dev or qat | Every **After Completion** check run on the deployed environment |
 
 No row fits → use `feature` for a code change or `investigation` for a question, mark the steps that do not apply `n/a: <reason>`, and record the choice under **Decisions**.
 
@@ -78,7 +79,16 @@ One task can move through several playbooks (investigation, then bug-fix, then p
 
 ## Steps and tasks
 
-Every playbook step stays on the list. A step that does not apply is marked `n/a: <reason>`, never removed. A step that names a skill is done only when that skill's SKILL.md was read and followed; "too small to need it" is not a reason. Where size matters, the skill itself says so, as `review` does when it sizes the diff. A skill named with a condition (`verify`, when the repo has a pack) is read only when the condition holds, and the step is then done by what the trigger says instead. Record each observation under the task it proves. With no code change, the **Verify** and **Code review** lines under **Final Verification** read `n/a: no code change`. The work is done only when every task is `done` or `n/a`, every acceptance criterion has a verdict under **Final Verification → Verify**, and **Final Verification** has no `pending` left. A criterion that is not `pass` goes into the report as a decision waiting on the user.
+Every playbook step stays on the list. A step that does not apply is marked `n/a: <reason>`, never removed. A step that names a skill is done only when that skill's SKILL.md was read and followed; "too small to need it" is not a reason. Where size matters, the skill itself says so, as `review` does when it sizes the diff. A skill named with a condition (`verify`, when the repo has a pack) is read only when the condition holds, and the step is then done by what the trigger says instead. Record each observation under the task it proves.
+
+Keep each task's status true, because the progress band draws every task from its own status:
+
+- One task is `in-progress` at a time. When you start a task, in the same edit set the one you leave to `done`, `blocked`, or `n/a`.
+- Going back to an earlier step (a review fix sends you back to Build, a post-ship fix reopens it) sets that existing task back to `in-progress`. Never append a second copy of a step; only a playbook switch appends tasks.
+- Status goes inside the parentheses; a note after them follows a dash: `### 7. Ship (done) — <PR link>`.
+- A playbook's numbered steps are its tasks. The **Reply** paragraph after them is how you end, not a task: the final message is the reply, so a task for it would still read `pending` after you stop.
+
+With no code change, the **Verify** and **Code review** lines under **Final Verification** read `n/a: no code change`. The work is done only when every task is `done` or `n/a`, every acceptance criterion has a verdict under **Final Verification → Verify** (`after deploy` counts, with its check under **After Completion**; `post-deploy` replaces it with the result), and **Final Verification** has no `pending` left. A criterion that is not `pass` goes into the report as a decision waiting on the user.
 
 ## Consensus
 

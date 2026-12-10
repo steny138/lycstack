@@ -34,7 +34,7 @@ Hand-off record for agents: a new session starts at **Resume Here**. Update it w
 ## Final Verification
 
 - Verify: <pending | n/a: no code change | one line per acceptance criterion:>
-  - AC1: <pass | fail | unverified: missing route> — `<command>` → <observed result>
+  - AC1: <pass | fail | unverified: missing route | after deploy: check under After Completion> — `<command>` → <observed result>
 - Code review: <pending | n/a: no code change | each finding with its fixing commit, or its waiver and reason>
 
 ## Resume Here
