@@ -6,6 +6,7 @@ Read from `SKILL.md` beside this file before briefing a subagent or dispatching 
 
 - The first line of every subagent brief is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. The rest of the brief is the goal, the task, file pointers, and the ending: whether to push and open a PR (the playbook's default ending within the user's authority).
 - Hand artifacts over as files: a brief longer than a few lines, the diff, logs. Name a report file and have the subagent reply with only status, commits, a one-line test summary, and concerns. Everything a brief pastes or a reply prints stays in your context and is re-read every turn, so never paste earlier tasks' history.
+- Once you have reviewed a subagent's report, stop it (`TaskStop` in Claude Code): a "completed" status can still hold a live background shell. Close each Orca terminal you opened (`orca terminal close`) once its work is done.
 - A second opinion is the same brief on a different model.
 - Give a fix round or follow-up to a fresh subagent with the original brief, later directives, and the prior report and branch. Resume the old subagent only when its checkout, uncommitted changes, or running process would be costly to move.
 
