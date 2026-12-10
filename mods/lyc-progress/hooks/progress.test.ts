@@ -73,6 +73,41 @@ test('full-width parentheses and notes after the status still read', async () =>
   expect(p.tasks[2]?.title).toBe('移除舊設定')
 })
 
+test('a note after the closing parenthesis keeps the task; a parenthesis in the title does not end it', async () => {
+  const p = parseProgress(
+    '### 1. Fix foo (bar) (done)\n\n### 2. Report (done) — /tmp/report.md\n\n### 3. Shape (data model) — schema first (done)\n\n' +
+      '### 4. Fix parser (regex) - add tests (in-progress)\n\n### 5. Ship (done) - see PR (#12)\n',
+  )
+  expect(p.tasks.map(t => [t.title, t.status])).toEqual([
+    ['Fix foo (bar)', 'done'],
+    ['Report', 'done'],
+    ['Shape (data model) — schema first', 'done'],
+    ['Fix parser (regex) - add tests', 'in-progress'],
+    ['Ship', 'done'],
+  ])
+})
+
+test('a known status in the last parentheses wins over an earlier one followed by a dash', async () => {
+  const p = parseProgress('### 1. Expire (pending) — orders older than 7d (done)\n\n### 2. Ship (done) — see PR (#12)\n')
+  expect(p.tasks.map(t => [t.title, t.status])).toEqual([
+    ['Expire (pending) — orders older than 7d', 'done'],
+    ['Ship', 'done'],
+  ])
+})
+
+test('CRLF line endings still read every task', async () => {
+  const p = parseProgress('### 1. Build (done)\r\n### 2. Ship (in-progress)\r\n')
+  expect(p.tasks.map(t => [t.title, t.status])).toEqual([['Build', 'done'], ['Ship', 'in-progress']])
+})
+
+test('the current task is the last one in progress or blocked, even with later tasks finished', async () => {
+  const reopened = parseProgress(FILE.replace('(done)', '(in-progress)').replace('(in-progress)\n\n### 4', '(done)\n\n### 4'))
+  expect(reopened.tasks.map(t => t.status)).toEqual(['in-progress', 'n/a', 'done', 'pending'])
+  expect(currentIndex(reopened)).toBe(0)
+  const stale = parseProgress(FILE.replace('(done)', '(in-progress)').replace('(pending)', '(blocked)'))
+  expect(currentIndex(stale)).toBe(3)
+})
+
 test('the template placeholder heading and an unknown status read as pending', async () => {
   const p = parseProgress('### 1. <Playbook step or task> (<pending | in-progress | done | blocked | n/a: reason>)\n\n### 2. Ship (later)\n')
   expect(p.tasks.map(t => t.status)).toEqual(['pending', 'pending'])
@@ -104,6 +139,13 @@ test('advance times the task that just finished, skipping over n/a tasks', async
 
   const same = advance(after, parseProgress(FILE), 200_000)
   expect(same.taskStartedAt).toBe(120_000)
+
+  const back = advance(after, parseProgress(FILE.replace('(done)', '(in-progress)').replace('(in-progress)\n\n### 4', '(pending)\n\n### 4')), 300_000)
+  expect(back.durations).toEqual({ 0: 120, 2: 180 })
+  expect(back.taskStartedAt).toBe(300_000)
+
+  const again = advance(back, parseProgress(FILE), 360_000)
+  expect(again.durations).toEqual({ 0: 180, 2: 180 })
 })
 
 test('brief formats a duration the way the band shows it', async () => {

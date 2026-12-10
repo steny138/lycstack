@@ -4,7 +4,28 @@ const TASK_STATUSES: readonly TaskStatus[] = ['pending', 'in-progress', 'done', 
 
 const PROGRESS_PATH = /\.scratch\/([^/]+)\/progress\.md$/
 
-const TASK_HEADING = /^###\s+\d+\.\s*(?<title>.*?)\s*[(（](?<status>[^)）]*)[)）]\s*$/gm
+const TASK_HEADING = /^###[ \t]+\d+\.[ \t]*(?<rest>.*?)[ \t\r]*$/gm
+const STATUS_AT_END = /^(?<title>.*?)\s*[(（](?<status>[^)）]*)[)）]$/
+const STATUS_THEN_NOTE = /^(?<title>.*?)\s*[(（](?<status>(?:pending|in-progress|done|blocked|n\/a)\b[^)）]*)[)）][ \t]*[—–-]/
+
+const statusWord = (text: string): string => /^[\w/-]+/.exec(text)?.[0] ?? ''
+
+const isTaskStatus = (word: string): word is TaskStatus => (TASK_STATUSES as readonly string[]).includes(word)
+
+/**
+ * A known status in the last parentheses wins: `### 4. Expire (pending) — older than 7d (done)` reads `done`. Otherwise
+ * a known status may carry a note after a dash: `### 7. Ship (done) — see PR (#12)`. Any other parentheses at the end
+ * read `pending`. progress.sh's task_state applies the same rule.
+ */
+const parseTask = (rest: string): Task | null => {
+  const end = STATUS_AT_END.exec(rest)
+  const endWord = statusWord(end?.groups?.status ?? '')
+  if (end && isTaskStatus(endWord)) return { title: end.groups?.title ?? '', status: endWord }
+  const noted = STATUS_THEN_NOTE.exec(rest)
+  if (noted) return { title: noted.groups?.title ?? '', status: statusWord(noted.groups?.status ?? '') as TaskStatus }
+
+  return end ? { title: end.groups?.title ?? '', status: 'pending' } : null
+}
 
 export const DETACHED = ''
 
@@ -33,12 +54,7 @@ const latestPlaybook = (text: string): string | null => {
 }
 
 export const parseProgress = (text: string): Progress => {
-  const tasks: Task[] = [...text.matchAll(TASK_HEADING)].map(match => {
-    const word = /^[\w/-]+/.exec(match.groups?.status ?? '')?.[0] ?? ''
-    const status = (TASK_STATUSES as readonly string[]).includes(word) ? (word as TaskStatus) : 'pending'
-
-    return { title: match.groups?.title ?? '', status }
-  })
+  const tasks: Task[] = [...text.matchAll(TASK_HEADING)].flatMap(match => parseTask(match.groups?.rest ?? '') ?? [])
   const status: ProgressStatus =
     tasks.length > 0 && tasks.every(isFinished) ? 'completed' : tasks.some(task => task.status === 'blocked') ? 'blocked' : 'running'
   const branch = field(text, 'Branch')
@@ -59,7 +75,15 @@ export const belongsTo = (progress: Progress, checkout: Checkout): boolean =>
   progress.workspace !== null && progress.branch !== null &&
   withoutTrailingSlash(progress.workspace) === withoutTrailingSlash(checkout.root) && progress.branch === checkout.branch
 
+const isActive = (task: Task): boolean => task.status === 'in-progress' || task.status === 'blocked'
+
+/**
+ * The task being worked on: the last one marked in-progress or blocked, since steps loop back (a review fix reopens
+ * Build) and an agent may leave an earlier step unticked; with none active, the first unfinished task.
+ */
 export const currentIndex = (progress: Progress): number => {
+  const active = progress.tasks.findLastIndex(isActive)
+  if (active >= 0) return active
   const i = progress.tasks.findIndex(task => !isFinished(task))
 
   return i < 0 ? progress.tasks.length : i
@@ -68,9 +92,11 @@ export const currentIndex = (progress: Progress): number => {
 export const advance = (bound: Bound, progress: Progress, now: number): Bound => {
   const before = currentIndex(bound.progress)
   const after = currentIndex(progress)
-  if (after <= before) return { ...bound, progress }
-
-  const durations = { ...bound.durations, [before]: Math.round((now - bound.taskStartedAt) / 1000) }
+  if (after === before) return { ...bound, progress }
+  // Time adds up per task: a reopened task keeps its first round, and a task left unticked keeps its time.
+  const spent = Math.round((now - bound.taskStartedAt) / 1000)
+  const durations =
+    before < bound.progress.tasks.length ? { ...bound.durations, [before]: (bound.durations[before] ?? 0) + spent } : bound.durations
 
   return { ...bound, progress, durations, taskStartedAt: now }
 }

@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Bound, Checkout, Progress, Task } from '../types'
-import { displayWidth, foldedAt, layout, offsetBefore, truncate } from './layout'
+import { type FoldState, displayWidth, foldedAt, layout, offsetBefore, truncate } from './layout'
 import { DETACHED, advance, belongsTo, brief, currentIndex, isFinished, parseProgress, progressId, progressPathIn } from './progress'
 import { FRAME_COUNT, COLUMNS as PICTURE_COLUMNS, ROWS as PICTURE_ROWS, frameFile, pictureFor } from './picture'
 import { COLUMNS as CAT_COLUMNS, ROWS as CAT_ROWS, frameFor, type Mood } from './sprite'
@@ -20,8 +20,13 @@ const DENIALS_TO_FALL_BACK = 6
 const bound = atom({ plugin: 'lyc-progress', key: 'bound' } as const, null)
 const tick = atom({ plugin: 'lyc-progress', key: 'tick' } as const, 0)
 
+// The cat follows the current task: a blocked task elsewhere shows its own ⛔ while the current one is still worked on.
 const moodOf = (b: Bound): Mood =>
-  b.progress.status === 'blocked' ? 'blocked' : b.progress.status === 'completed' ? 'done' : 'running'
+  b.progress.status === 'completed'
+    ? 'done'
+    : b.progress.tasks[currentIndex(b.progress)]?.status === 'blocked'
+      ? 'blocked'
+      : 'running'
 
 const currentCheckout = async ($: EngineInterface): Promise<Checkout | null> => {
   const run = await $.process
@@ -195,26 +200,33 @@ export const register: Register = on => {
     const current = currentIndex(b.progress)
     const mood = moodOf(b)
     const columns = e.props.bodyColumns
-    const grid = layout(tasks.map(task => task.title), current, columns - 1)
-    const shown = tasks.slice(grid.from, grid.to)
-
-    const accent = mood === 'blocked' ? 'error' : mood === 'done' ? 'success' : 'warning'
+    // Each node, segment and label follows its own task's status, not its position: steps loop back, so a task after
+    // the current one may already be done.
     const isShownFinished = (task: Task) => isFinished(task) || mood === 'done'
+    const finished = tasks.map((task): FoldState => (task.status === 'n/a' ? 'skipped' : isShownFinished(task) ? 'done' : 'open'))
+    const grid = layout(tasks.map(task => task.title), current, columns - 1, finished)
+    const shown = tasks.slice(grid.from, grid.to)
+    const isBlocked = (task: Task | undefined) => task?.status === 'blocked'
 
     const nodeOf = (k: number): { glyph: string; color: string; dim: boolean } => {
-      if (k < current || mood === 'done') return { glyph: '●', color: 'success', dim: false }
-      if (k === current) return { glyph: mood === 'blocked' ? '⛔' : '●', color: accent, dim: false }
+      const task = tasks[k]
+      if (task === undefined) return mood === 'done' ? { glyph: '●', color: 'success', dim: false } : { glyph: '○', color: 'text', dim: true }
+      if (isBlocked(task)) return { glyph: '⛔', color: 'error', dim: false }
+      if (isShownFinished(task)) return { glyph: '●', color: 'success', dim: false }
+      if (k === current || task.status === 'in-progress') return { glyph: '●', color: 'warning', dim: k !== current }
 
       return { glyph: '○', color: 'text', dim: true }
     }
     const labelOf = (task: Task, index: number) =>
       task.status === 'n/a'
         ? { color: 'text', dim: true }
-        : isShownFinished(task)
-          ? { color: 'success', dim: false }
-          : index === current
-            ? { color: accent, dim: false }
-            : { color: 'text', dim: true }
+        : isBlocked(task)
+          ? { color: 'error', dim: false }
+          : isShownFinished(task)
+            ? { color: 'success', dim: false }
+            : index === current
+              ? { color: 'warning', dim: false }
+              : { color: 'text', dim: true }
 
     const currentOffset = offsetBefore(grid, Math.min(current, tasks.length - 1))
     const pictured = isPictured() ? frames : null
@@ -268,13 +280,21 @@ export const register: Register = on => {
           {grid.mode === 'window' && grid.cutLeft ? <Box width={2} /> : null}
           {shown.map((task, i) => {
             const index = grid.from + i
-            const folded = foldedAt(grid, index)
+            const folded = foldedAt(grid, index, finished)
             if (folded !== null) {
               if (index !== folded.from) return null
+              const inFold = tasks.slice(folded.from, folded.from + folded.count)
+              const color = inFold.some(isBlocked)
+                ? 'error'
+                : folded.side === 'right'
+                  ? undefined
+                  : inFold.every(isShownFinished)
+                    ? 'success'
+                    : 'warning'
 
               return (
                 <Box width={folded.width}>
-                  <Text color={folded.side === 'left' ? 'success' : undefined} dimColor={folded.side === 'right'}>
+                  <Text color={color} dimColor={color === undefined}>
                     {folded.label}
                   </Text>
                 </Box>
@@ -282,14 +302,17 @@ export const register: Register = on => {
             }
             const label = labelOf(task, index)
             const seconds = b.durations[index]
+            const elapsed = index === current ? `${brief(Math.floor((now - b.taskStartedAt) / 1000))} ` : ''
             const lead =
               task.status === 'n/a'
                 ? '– '
-                : isShownFinished(task)
-                  ? `✓ ${seconds === undefined ? '' : `${brief(seconds)} `}`
-                  : index === current
-                    ? `${mood === 'blocked' ? '⛔' : '▶'} ${brief(Math.floor((now - b.taskStartedAt) / 1000))} `
-                    : ''
+                : isBlocked(task)
+                  ? `⛔ ${elapsed}`
+                  : isShownFinished(task)
+                    ? `✓ ${seconds === undefined ? '' : `${brief(seconds)} `}`
+                    : index === current
+                      ? `▶ ${elapsed}`
+                      : ''
 
             return (
               <Box width={grid.widths[i]}>

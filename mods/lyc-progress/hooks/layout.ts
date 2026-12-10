@@ -41,19 +41,41 @@ const equalLayout = (count: number, width: number): Layout => ({
 export const offsetBefore = (grid: Layout, index: number): number =>
   grid.widths.slice(0, Math.max(0, index - grid.from)).reduce((sum, width) => sum + width, 0)
 
+/** How each task counts in a fold: done, skipped (n/a) or still open. */
+export type FoldState = 'done' | 'skipped' | 'open'
+
+/** Each task's fold state; without it, tasks before `current` count as done and the rest as open. */
+type Finished = readonly FoldState[] | undefined
+
 /** The collapsed region containing a task, or null for an expanded task. */
-export const foldedAt = (grid: Layout, index: number): { side: 'left' | 'right'; from: number; count: number; width: number; label: string } | null => {
+export const foldedAt = (
+  grid: Layout,
+  index: number,
+  finished?: Finished,
+): { side: 'left' | 'right'; from: number; count: number; width: number; label: string } | null => {
   if (grid.mode !== 'focus') return null
   const side = index < grid.leftFolded ? 'left' : index >= grid.to - grid.rightFolded ? 'right' : null
   if (side === null) return null
   const from = side === 'left' ? grid.from : grid.to - grid.rightFolded
   const to = side === 'left' ? grid.leftFolded : grid.to
 
-  return { side, from, count: to - from, width: offsetBefore(grid, to) - offsetBefore(grid, from), label: foldLabel(side, to - from) }
+  return { side, from, count: to - from, width: offsetBefore(grid, to) - offsetBefore(grid, from), label: foldLabel(side, from, to, finished) }
 }
 
-/** The finished or remaining count shown under a collapsed region. */
-const foldLabel = (side: 'left' | 'right', count: number): string => `${side === 'left' ? '✓' : '+'}${count}`
+/**
+ * The counts shown under a collapsed region: done with ✓, skipped (n/a) with ⊘, open with ● before the focus and +
+ * after it. Steps loop back and n/a is set while planning, so either side can hold all three.
+ */
+const foldLabel = (side: 'left' | 'right', from: number, to: number, finished: Finished): string => {
+  const count = to - from
+  const states = finished?.slice(from, to) ?? Array<FoldState>(count).fill(side === 'left' ? 'done' : 'open')
+  const tally = (state: FoldState) => states.filter(s => s === state).length
+  const mark = (glyph: string, n: number) => (n > 0 ? `${glyph}${n}` : '')
+  const done = mark('✓', tally('done'))
+  const skipped = mark('⊘', tally('skipped'))
+
+  return side === 'left' ? `${done}${skipped}${mark('●', tally('open'))}` : `${mark('+', tally('open'))}${skipped}${done}`
+}
 
 /** Largest cell width in the focus layout. */
 const MAX_STEP = 40
@@ -65,7 +87,7 @@ const LABEL_RESERVE = 9
 const FOLDED_STEP = 2
 
 /** Uses equal cells when titles fit, focuses crowded plans, and windows when focus cannot fit. */
-export const layout = (titles: readonly string[], current: number, columns: number): Layout => {
+export const layout = (titles: readonly string[], current: number, columns: number, finished?: Finished): Layout => {
   const count = titles.length
   if (count === 0) return equalLayout(0, 0)
   const available = Math.floor(columns / count)
@@ -75,8 +97,9 @@ export const layout = (titles: readonly string[], current: number, columns: numb
   const focusCount = Math.min(2, count)
   const leftFolded = Math.max(0, Math.min(current, count - focusCount))
   const rightFolded = count - leftFolded - focusCount
-  const leftWidth = leftFolded === 0 ? 0 : Math.max(leftFolded * FOLDED_STEP, displayWidth(foldLabel('left', leftFolded)) + 1)
-  const rightWidth = rightFolded === 0 ? 0 : Math.max(rightFolded * FOLDED_STEP, displayWidth(foldLabel('right', rightFolded)) + 1)
+  const leftWidth = leftFolded === 0 ? 0 : Math.max(leftFolded * FOLDED_STEP, displayWidth(foldLabel('left', 0, leftFolded, finished)) + 1)
+  const rightWidth =
+    rightFolded === 0 ? 0 : Math.max(rightFolded * FOLDED_STEP, displayWidth(foldLabel('right', count - rightFolded, count, finished)) + 1)
   const focusWidth = Math.min(MAX_STEP, Math.floor((columns - leftWidth - rightWidth) / focusCount))
 
   if (focusWidth < MIN_STEP) {
