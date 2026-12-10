@@ -12,7 +12,7 @@ Skills are then available as `lycstack:<skill>`, e.g. `/lycstack:lyc-mode`.
 
 ## Entry points
 
-- **[lyc-mode](./skills/lyc-mode/SKILL.md)**: One entry for a task: consensus first, then investigation, fix, verification, and PR within the granted authority. It routes to playbooks (feature, bug-fix, investigation, pr-care, prototype, session-pickup, pause-safely, post-deploy) and reads the skills below as each step needs them, recording progress in a resumable `.scratch/<task>/progress.md`.
+- **[lyc-mode](./skills/lyc-mode/SKILL.md)**: One entry for a task: consensus first, then investigation, fix, verification, and PR within the granted authority. It routes to playbooks (feature, bug-fix, investigation, pr-care, prototype, eval, session-pickup, pause-safely, post-deploy) and reads the skills below as each step needs them, recording progress in a resumable `.scratch/<task>/progress.md`.
 - **[verify](./skills/verify/SKILL.md)**: Prove a change works on the service's real dev or qat environment through a private per-project pack in `~/.config/lyc-env/`, leaving evidence that outlives the run. The only skill the agent may start on its own.
 - **[setup-verify](./skills/setup-verify/SKILL.md)**: Build a repo's private verification pack and prove it by running `verify` once.
 

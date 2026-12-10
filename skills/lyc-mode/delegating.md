@@ -13,3 +13,5 @@ Read from `SKILL.md` beside this file before briefing a subagent or dispatching 
 ## Cross-repo work
 
 Each repo is owned by its own agent session (Orca where available), and that session is the only source of facts about it: file contents, branch state, the interface contract. Launch it with `/lyc-mode <brief>`, the brief naming your progress file; it creates its own progress file in its repo's `.scratch/<task>/` and reports back with the path. Each side lists the other repo and its progress file under **Repos**. For anything you or your subagents need from that repo, ask its session and work from its report; brief subagents with the report, not the repo path. Your reads, git commands, and writes stay in your own repo.
+
+When a dependency can block a downstream merge, deploy, or check, record one line under **Repos**: who provides what, the target environment, what proves it is ready, and the action that waits. Carry that line into the downstream PR and, for a deferred check, reference it from **After Completion**. The provider's evidence clears the named dependency. Keep independent work moving.

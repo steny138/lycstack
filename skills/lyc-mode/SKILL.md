@@ -69,6 +69,7 @@ Read the leaf skill `../principle-<name>/SKILL.md` in full for any principle you
 | `investigation` | A question about live data, logs, orders, or why something happened | Report with evidence, no code change |
 | `pr-care` | An open PR has failing CI, review comments, or conflicts | PR green and answered, waiting for the user to merge |
 | `prototype` | A design or behavior fork that running something settles | Recommendation with the throwaway artifact |
+| `eval` | Compare agent workflows or check how a skill, prompt, or grader affects behavior | A comparison backed by scored runs and their limits |
 | `session-pickup` | Resuming work another session started | Routed to the matching playbook |
 | `pause-safely` | The user asks to stop or pause | A checkpoint a cold start can resume |
 | `post-deploy` | The user reports a merge or deploy, or asks to check a merged change on dev or qat | Every **After Completion** check run on the deployed environment |
@@ -117,6 +118,8 @@ Before briefing a subagent or dispatching work in another repo, read `delegating
 ## Evidence
 
 Every claim in the progress file and in reports carries its evidence (command and observed output, `file:line`, query and result) or is marked _speculation_. Write evidence under its task as you gather it, so a new session can resume without re-running anything. Send each progress-file edit in the same message as that turn's other tool calls (the commit, the next command, the next read): every turn re-reads the whole context, so a turn whose only call is a progress edit costs a full turn for nothing.
+
+For evidence meant to support a PR, record the tested head and the target-base SHA actually present in the tested tree. Mark a run that did not include the target base as branch-only. Update the record when you rerun a check after synchronizing.
 
 ## Reporting
 

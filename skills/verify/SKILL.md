@@ -22,6 +22,8 @@ Run `bash ${CLAUDE_SKILL_DIR}/scripts/pack.sh`, in the `scripts/` folder beside 
 
 Write down every behaviour the change claims and every side effect it should leave (a row, an outbox message, a log line, a trace span). Match each claim to an entry in the pack's `features/`. A claim with no entry still gets verified: find the real user path from the repo (routes, request files, docs), drive it, and once it is verified write `features/<feature>.md` from the path you actually drove, with four sections: `Sub-features`, `How to get to it (user POV)`, `Driving it` (token, calls, the dev data used, and what to observe afterwards), `Gotchas`.
 
+When a claim relies on new or changed deployment settings, verify the effective setting in each in-scope environment through the deployed configuration source or an observable behavior that depends on it. Record the source and result with secret values masked. Before deploy, leave that environment check under **After Completion**.
+
 ## 3. Pick the lowest rung that observes each claim
 
 The ladder, in order: **tests** → **API** → **logs and traces** → **database**. Stop at the first rung that observes the claim, and climb only for what it cannot see (a side effect the API does not return is a database or log claim).
