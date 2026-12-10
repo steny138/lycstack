@@ -1,0 +1,9 @@
+# Post-deploy
+
+A merged change whose remaining checks wait on a deploy: a feature, bug-fix, or pr-care run left them under **After Completion**. Ends with each check run on the deployed environment and its verdict recorded. Merging and deploying stay with the human. Continue in the same progress file per `../switching.md` (relative to this file). A skill named in a step is read in full from `../../<name>/SKILL.md` (relative to this file) and followed.
+
+1. **List what waits.** Under this task, write one line per **After Completion** item: its check, the PR it needs, and the environment. When the change spans repos or layers, order the lines by dependency: schema, then backend, then frontend. Done when every item has its line and its place in that order.
+2. **Confirm the deploy** of the next layer in that order. `gh pr view <pr> --json state,mergedAt` reads merged, and the environment shows it runs that code: the pack's version check from `verify` (`SKILL.md` → Triggers), or the deploy run's conclusion and commit. The user's word starts this step; the observation finishes it. When the next layer is not merged or deployed yet, mark this task `blocked: waiting on <PR> deploy to <env>`, ask the user for it (an Authority stop), and stop.
+3. **Verify on the environment.** Run that layer's checks with `verify` on the deployed environment. Replace each criterion's `after deploy` verdict under **Final Verification → Verify** with the result and its observation, and strike the item from **After Completion**. "Inconclusive" or wrong-surface is not a pass; flag it. A fail goes to `bug-fix.md` (beside this file) with this evidence as its reproduction. Repeat steps 2–3 for each layer; done when no check is left.
+
+**Reply** per `SKILL.md` → Reporting: each check's verdict with its evidence, what still waits and on whose merge or deploy, and any failure with its next step.

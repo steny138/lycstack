@@ -75,6 +75,8 @@ progress_file "$d" t "$d" feat/x 'done n/a' '- Verify: n/a: no code change'
 expect 'gate passes finished work' "$(gate "$d")" ''
 progress_file "$d" t "$d" feat/x 'done' "$(printf -- '- Verify:\n  - AC1: pass — no pending migrations left\n- Code review: none')"
 expect 'gate reads the status, not the word pending in a filled line' "$(gate "$d")" ''
+progress_file "$d" t "$d" feat/x 'done' "$(printf -- '- Verify:\n  - AC1: after deploy: check under After Completion\n- Code review: none')"
+expect 'gate passes a criterion deferred to after deploy' "$(gate "$d")" ''
 progress_file "$d" t /elsewhere feat/x 'done' '- Verify: pending'
 expect 'gate ignores a file another checkout owns' "$(gate "$d")" ''
 expect 'gate passes outside a git repo' "$(gate "$(mktemp -d)")" ''
@@ -83,6 +85,18 @@ mkdir -p "$d/.scratch/u"
 printf '### 1. 收尾（done，已確認）\n\n## Final Verification\n\n- Verify: pending\n' >"$d/.scratch/u/progress.md"
 printf '**Workspace:** `%s`\n**Branch:** feat/x\n' "$d" | cat - "$d/.scratch/u/progress.md" >"$d/.scratch/u/p" && mv "$d/.scratch/u/p" "$d/.scratch/u/progress.md"
 expect 'gate reads full-width parentheses and a backticked workspace' "$(gate "$d" | jq -r .decision)" 'block'
+
+note_file() {
+  printf '**Workspace:** `%s`\n**Branch:** feat/x\n\n%s\n\n## Final Verification\n\n- Verify: pending\n' "$1" "$2" >"$1/.scratch/u/progress.md"
+}
+note_file "$d" "$(printf '### 1. Build (done)\n### 2. Ship (done) — https://x/pull/1\n### 3. Verify (pending) — waits on deploy')"
+expect 'gate reads a pending task that carries a note' "$(gate "$d")" ''
+note_file "$d" "$(printf '### 1. Shape (data model) — schema first (done)\n### 2. Ship (done) - see PR (#12)')"
+expect 'gate reads done past a parenthesis in the title and in the note' "$(gate "$d" | jq -r .decision)" 'block'
+note_file "$d" "$(printf '### 1. Expire (pending) — orders older than 7d (done)\n### 2. Ship (done)')"
+expect 'gate reads the last parentheses when they hold a known status' "$(gate "$d" | jq -r .decision)" 'block'
+note_file "$d" "$(printf '### 1. Build (done)\r\n### 2. Ship (done)\r')"
+expect 'gate reads tasks in a file with CRLF line endings' "$(gate "$d" | jq -r .decision)" 'block'
 
 h=$(mktemp -d)
 d=$(repo)

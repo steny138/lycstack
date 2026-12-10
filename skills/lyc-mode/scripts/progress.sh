@@ -51,10 +51,21 @@ open() {
 
 task_state() {
   perl -CSD -ne '
-    if (/^###\s+\d+\.\s*.*?\s*[(\x{FF08}]([^)\x{FF09}]*)[)\x{FF09}]\s*$/) {
-      $n++;
-      ($word) = $1 =~ /^([\w\/-]*)/;
-      $open++ unless $word eq "done" || $word eq "n/a";
+    # Same rule as parseTask in the lyc-progress mod: a known status in the last parentheses wins; otherwise a known
+    # status may carry a note after a dash; any other parentheses at the end read pending.
+    if (/^###\s+\d+\.\s*(.*?)\s*$/) {
+      my $rest = $1;
+      my $known = qr/^(?:pending|in-progress|done|blocked|n\/a)$/;
+      my ($end) = $rest =~ /[(\x{FF08}]([^)\x{FF09}]*)[)\x{FF09}]$/;
+      my ($word) = defined $end ? $end =~ /^([\w\/-]*)/ : ();
+      unless (defined $word && $word =~ $known) {
+        my ($noted) = $rest =~ /[(\x{FF08}]((?:pending|in-progress|done|blocked|n\/a)\b)[^)\x{FF09}]*[)\x{FF09}][ \t]*[\x{2014}\x{2013}-]/;
+        $word = $noted // (defined $end ? "pending" : undef);
+      }
+      if (defined $word) {
+        $n++;
+        $open++ unless $word eq "done" || $word eq "n/a";
+      }
     }
     END { print $n ? ($open ? "unfinished" : "finished") : "none" }
   ' "$1"
