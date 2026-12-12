@@ -89,7 +89,7 @@ Keep each task's status true, because the progress band draws every task from it
 - Status goes inside the parentheses; a note after them follows a dash: `### 7. Ship (done) — <PR link>`.
 - A playbook's numbered steps are its tasks. The **Reply** paragraph after them is how you end, not a task: the final message is the reply, so a task for it would still read `pending` after you stop.
 
-With no code change, the **Verify** and **Code review** lines under **Final Verification** read `n/a: no code change`. The work is done only when every task is `done` or `n/a`, every acceptance criterion has a verdict under **Final Verification → Verify** (`after deploy` counts, with its check under **After Completion**; `post-deploy` replaces it with the result), and **Final Verification** has no `pending` left. A criterion that is not `pass` goes into the report as a decision waiting on the user.
+With no code change, the **Verify** and **Code review** lines under **Final Verification** read `n/a: no code change`. The work is done only when every task is `done` or `n/a`, every acceptance criterion has a verdict under **Final Verification → Verify** (`after deploy` counts, with its check under **After Completion**; `post-deploy` replaces it with the result), and **Final Verification** has no `pending` left. Report outstanding checks separately from decisions. A check waiting for deployment stays under **After Completion**. Ask only when **Authority** requires it.
 
 ## Consensus
 
@@ -101,13 +101,18 @@ The agreed requirement lives in **Contract**: the problem, the acceptance criter
 
 - The user names how far to go; when they do not, go to the playbook's default ending. Reversible steps the user names (branch, commit, push a feature branch, open a PR) are granted, not merely requested.
 - An investigation-only request stays read-only. Ask before changing code; on a yes, switch to `bug-fix` for wrong behavior or `feature` for new behavior, with the same progress file.
+- Compare review findings with **Contract** and **Decisions**. Record a known, accepted limitation against the original decision. Reopen it only if new evidence changes the impact or contradicts a premise. Explain what changed. A fix within the contract needs no new decision. Keep unrelated cleanup out of scope.
 - After `review`, fix the findings yourself for at most two rounds. Findings that remain after the second round go to the user. Record each finding under **Final Verification** with its resolution: the fixing task and commit, or the user's waiver and reason.
+
+For Ship, run file edits, push and PR creation separately. After a timeout or lost reply, compare the remote branch with local HEAD and look for a PR with the intended head and base before retrying. Reuse a matching result. If the outcome is still unknown, stop that mutation. Respect refusals and use the platform's approval process. Never expand permissions or write memory to get past a denial.
 
 Run every check you can reach. Stop and ask the user only for:
 
-1. **Data or a decision you cannot reach.** Say exactly what to look up and why it matters.
+1. **Data or a decision you cannot reach.** Give the checks attempted, the observed barrier and the smallest missing input or action. Finish independent checks first.
 2. **Irreversible or human-only steps**: deploy, real-device payment, merging a PR, force-pushing a shared branch, deleting data, sending messages to people outside the session. These stay stops even when the request names them ("fix it and deploy"): record them in **Authority** as requested, not granted, and ask for a go-ahead at the moment they come up, after everything before them is done. Each one left to the human goes under **After Completion** with the check that follows it.
 3. **A next step beyond the granted authority**, such as a review that would change the agreed requirement, or a risk the user must accept.
+
+For decisions at any stage, use the available question menu, with the recommendation first and the cost of each option. Separate independent approvals. For a deployment, name the environment, current behavior, proposed change and effect of leaving it alone. Surface unrelated drift separately. If the changes cannot be applied separately, hold the combined operation until its full scope is authorized.
 
 **No is an acceptable answer.** When the user's premise is wrong, or added scope does not earn its place, say so first, with evidence.
 
@@ -123,7 +128,7 @@ For evidence meant to support a PR, record the tested head and the target-base S
 
 ## Reporting
 
-- Reply, including the final report, in the language of the user's current request, even when skills and files you read are in another language.
+- Use the user's language for updates, menus and reports. Keep it across handoffs, worker replies and playbook switches unless the user changes it. On a language correction, restate the last answer directly.
 - The first sentence says what the outcome means for the user and what, if anything, they must do.
 - Each claim carries its evidence or the _speculation_ mark.
 - Hand the user a check only when you lack the access or authority to run it, and name which.

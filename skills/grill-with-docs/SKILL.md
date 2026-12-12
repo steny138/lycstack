@@ -27,6 +27,8 @@ Recommend the smallest answer that meets the agreed goals, and name the cost of 
 
 ## Facts are yours, hard-to-reverse decisions are theirs
 
+Check the premise that would change your recommendation. Distinguish what the code does today, what the user agreed to, and what you inferred. An existing implementation is evidence of current behavior, not a requirement to reuse it. Compare feasible options against the same constraints and recommend one before asking for the remaining product or scope decision.
+
 Finding facts is your job: ask the user for a fact only when you cannot look it up. Dispatch a subagent for each environment lookup (code, files, tools, docs) a frontier question needs, and ask the rest of the frontier meanwhile: a running lookup is an unsettled prerequisite, so only the questions downstream of it wait. When the user states how something works and the code disagrees, put the contradiction to them as a question. A **hard-to-reverse** decision goes to the user, however well the facts point to one answer: put it to them and wait. A decision is hard to reverse when it changes what callers or users observe, stored data, or the scope, or when undoing it loses something.
 
 Settle every other decision with your recommendation: record it with its reason and its agent-proposal label (under lyc-mode, in the progress file's **Decisions**), and keep going. The user overturns it from the closing summary.
