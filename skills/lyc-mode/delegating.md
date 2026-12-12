@@ -2,6 +2,8 @@
 
 Read from `SKILL.md` beside this file before briefing a subagent or dispatching work in another repo.
 
+When a report arrives, answer the original question in the user's language. Connect the worker's evidence to the local contract, explain the consequence and recommend the next step. Preserve verification limits. Update the existing task and decisions before asking about anything still unresolved. If a fact is missing, ask the worker for that fact.
+
 ## Subagents
 
 - The first line of every subagent brief is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. The rest of the brief is the goal, the task, file pointers, and the ending: whether to push and open a PR (the playbook's default ending within the user's authority).

@@ -32,6 +32,8 @@ Deployed dev and qat run whatever was last deployed, not this branch. Before dep
 
 ## 4. Doctor
 
+Before asking for credentials or a device, compare the pack's instructions with the current auth policy and supported test paths. Check which version is deployed when it matters. If they disagree, record the discrepancy, run safe local checks and state what still needs live proof. Never request an obsolete password, rebind a device or change a pack to unblock verification.
+
 Run the pack's doctor checks before driving anything: credentials valid, health endpoints answer, each database route up. Start a database route with the shared helper `dab.sh`, which lives in the `scripts/` folder beside this SKILL.md. Packs write it as bare `dab.sh`; run it through that path:
 
 ```bash
