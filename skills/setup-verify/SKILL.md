@@ -20,6 +20,7 @@ Answer each from the codebase and the user's local files; ask only what you cann
 - **Deployed API:** dev and qat base URLs, auth hosts, test accounts, and the token route (scripts, `.http` files, env files).
 - **Logs and traces:** query endpoints for dev and qat, how environments are told apart, and documented query templates.
 - **Database:** a read-only route (a DAB config, a connection-string file), which environment each local connection file points at, and the authentication it uses.
+- **Deployment status:** Find the read-only evidence for each environment, including how to trace an artifact to source and check the running version. Preserve any private `deployment.md` and reference it from the pack. Keep provider commands and helper scripts in the private project directory. Mark missing routes as unknown.
 - **Human-only steps:** what no agent can do here (real-device payments, deploys, production infrastructure).
 - **Permissions:** which read-only commands the agent will need that `~/.claude/settings.json` does not yet allow.
 

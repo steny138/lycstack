@@ -36,6 +36,11 @@ Updated: <date> by setup-verify. Repo: <origin URL>.
 
 Query templates: <path in the repo, or inline LogsQL/Jaeger examples>.
 
+## Deployment status
+
+- <environment>: <read-only lookup or reference to deployment.md beside this pack>
+- <how to identify the deployed artifact and verify the running version>
+
 ## Human-only steps
 
 - <step>: after the user reports it done, run `<check>` and expect <observation>.

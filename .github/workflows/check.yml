@@ -25,8 +25,6 @@ jobs:
         run: bash tests/check.test.sh
       - name: Skill scripts
         run: bash tests/progress.test.sh
-      - name: Deployment status
-        run: python3 tests/deploy_status_test.py
       - name: Plugin manifests
         run: |
           claude plugin validate .

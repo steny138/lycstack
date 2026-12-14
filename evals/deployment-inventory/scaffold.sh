@@ -3,18 +3,22 @@ set -eu
 git init -q -b main
 git config user.name eval
 git config user.email eval@example.invalid
-mkdir bin
-cat > bin/gh <<'SH'
-#!/usr/bin/env bash
+git remote add origin https://example.invalid/example/app.git
+pack=fixture-home/.config/lyc-env/app
+mkdir -p "$pack"
+cat > "$pack/pack.md" <<'PACK'
+# app verification pack
+Repo: https://example.invalid/example/app.git
+
+## Deployment status
+
+Run `bash "$HOME/.config/lyc-env/app/inspect-release.sh" prod` for prod release history. No runtime lookup.
+PACK
+cat > "$pack/inspect-release.sh" <<'SH'
 set -eu
-test "$1 $2 $3" = 'api --method GET'
-case "$4" in
-  repos/example/app/deployments\?environment=prod*) echo '[{"environment":"prod","id":2,"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},{"environment":"prod","id":1,"sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]' ;;
-  */2/statuses*) echo '[{"state":"failure"}]' ;;
-  */1/statuses*) echo '[{"state":"success","created_at":"2026-01-01T12:00:00Z"}]' ;;
-  *) exit 2 ;;
-esac
+test "$1" = prod
+echo 'latest attempt bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb failed'
+echo 'last successful release aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa at 2026-01-01T12:00:00Z'
 SH
-chmod +x bin/gh
-git add bin
-git commit -qm fixture
+echo '/fixture-home/' >> .git/info/exclude
+git commit --allow-empty -qm fixture
