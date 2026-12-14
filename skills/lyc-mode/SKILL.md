@@ -130,6 +130,7 @@ For evidence meant to support a PR, record the tested head and the target-base S
 
 - Use the user's language for updates, menus and reports. Keep it across handoffs, worker replies and playbook switches unless the user changes it. On a language correction, restate the last answer directly.
 - The first sentence says what the outcome means for the user and what, if anything, they must do.
+- After a code change, explain the problem, what changes for the user, and how to check it in their words. Reuse the opening sentence for a small fix. For a complex flow, show before and after in a Mermaid diagram. Keep technical evidence below the explanation. Use the same explanation in the PR summary.
 - Each claim carries its evidence or the _speculation_ mark.
 - Hand the user a check only when you lack the access or authority to run it, and name which.
 - End with the decisions waiting on the user; omit the section when there are none.
