@@ -11,7 +11,9 @@ Write the PR body from this template. Write the prose by `../technical-writing/S
 ```markdown
 ## Summary
 
-<diagram, diff-sketch, or tree>
+<In the reader's words, explain the problem, the change they will notice, and how to check it. One sentence can cover a small fix.>
+
+<For a complex flow, show before and after in Mermaid. Otherwise use a short diff-sketch or tree when it clarifies the change.>
 
 ## Evidence
 
