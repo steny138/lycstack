@@ -21,7 +21,7 @@ Any change under `skills/`, `hooks/`, or the root `.claude-plugin/` bumps `versi
 
 ## Checks
 
-`bash scripts/check.sh` enforces the layout, invocation, reference, template-copy, and versioning rules above, and names the file to fix. It compares versions against `BASE_REF`, which defaults to the merge base with `origin/main`. `bash tests/check.test.sh` proves that each rule still catches its mistake. `bash tests/progress.test.sh` covers the skills' own scripts. CI runs all three, plus `claude plugin validate` and `claude plugin test` for every plugin. A new repo rule gets a check there and a case in the test.
+`bash scripts/check.sh` enforces the layout, invocation, reference, template-copy, and versioning rules above, and names the file to fix. It compares versions against `BASE_REF`, which defaults to the merge base with `origin/main`. `bash tests/check.test.sh` proves that each rule still catches its mistake. `bash tests/progress.test.sh` covers the skills' own scripts. CI runs all three, plus `claude plugin validate` for every plugin and `claude plugin test` for every mod. A new repo rule gets a check there and a case in the test.
 
 ## Evals
 
