@@ -61,6 +61,15 @@ Read the leaf skill `../principle-<name>/SKILL.md` in full for any principle you
 - **never-block-on-the-human** — tempted to ask "should I?" on reversible work. Proceed.
 - **encode-lessons-in-structure** — writing the same instruction twice. Encode it as a check.
 
+## Four questions
+
+Shape and Root cause end by answering these about the approach, before any code:
+
+1. Is this the cause, or where the symptom showed? What observation would tell them apart, and has it been made?
+2. Which system already owns this state or fact? Can it be read there instead of stored again?
+3. What decision or user outcome does this serve, and would the result change it?
+4. What is the smallest approach that also works?
+
 ## Playbooks
 
 | Playbook | When | Default ending |
