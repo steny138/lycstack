@@ -34,6 +34,7 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 - A bug to reproduce and diagnose → `diagnosing-bugs`.
 - A fork you could settle by running something → `playbooks/prototype.md` instead of asking.
 - Claiming a change works → `verify` when the repo has a **pack**: `bash ${CLAUDE_SKILL_DIR}/../verify/scripts/pack.sh`, in the verify skill's `scripts/` folder, prints the pack's path. Its output starts with `none` when there is no pack. Without a pack, prove each claim with tests and a local run, and say in the report that this is what verification used and that `setup-verify` builds a pack. Before the Verify step, a decision that depends on what can be verified reads only the pack's headings (`rg -n '^#' <pack.md>`); `verify` and the full pack are read at the Verify step.
+- Verify on a **one-way door** of any size (stored data, money, auth, a public contract) → a fresh agent accepts the work: `delegating.md` → Acceptor. Otherwise verify it yourself.
 - Review → `no-comments` and `review`, their reviewers launched together (feature's Review step).
 - PR body → `pr` for its structure, then `technical-writing` for its prose. Commit messages and English docs → `technical-writing`.
 - Prose for the user, your reply included → `unslop`.
@@ -118,7 +119,7 @@ For decisions at any stage, use the available question menu, with the recommenda
 
 ## Delegating
 
-Before briefing a subagent or dispatching work in another repo, read `delegating.md` beside this SKILL.md (`${CLAUDE_SKILL_DIR}/delegating.md`). A reviewer that a skill dispatches with its own prompt (`review`, `no-comments`) follows that skill instead. You own every subagent's work: review its diff and write your own summary.
+Before briefing a subagent, dispatching an acceptor, or dispatching work in another repo, read `delegating.md` beside this SKILL.md (`${CLAUDE_SKILL_DIR}/delegating.md`). A reviewer that a skill dispatches with its own prompt (`review`, `no-comments`) follows that skill instead. You own every subagent's work: review its diff and write your own summary.
 
 ## Evidence
 

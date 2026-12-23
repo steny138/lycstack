@@ -1,16 +1,27 @@
 # Delegating
 
-Read from `SKILL.md` beside this file before briefing a subagent or dispatching work in another repo.
+Read from `SKILL.md` beside this file before briefing a subagent, dispatching an acceptor, or dispatching work in another repo.
 
 When a report arrives, answer the original question in the user's language. Connect the worker's evidence to the local contract, explain the consequence and recommend the next step. Preserve verification limits. Update the existing task and decisions before asking about anything still unresolved. If a fact is missing, ask the worker for that fact.
 
 ## Subagents
 
-- The first line of every subagent brief is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. The rest of the brief is the goal, the task, file pointers, and the ending: whether to push and open a PR (the playbook's default ending within the user's authority).
+- The first line of every subagent brief, the acceptor's excepted, is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. The rest of the brief is the goal, the task, file pointers, and the ending: whether to push and open a PR (the playbook's default ending within the user's authority).
 - Hand artifacts over as files: a brief longer than a few lines, the diff, logs. Name a report file and have the subagent reply with only status, commits, a one-line test summary, and concerns. Everything a brief pastes or a reply prints stays in your context and is re-read every turn, so never paste earlier tasks' history.
 - Once you have reviewed a subagent's report, stop it (`TaskStop` in Claude Code): a "completed" status can still hold a live background shell. Close each Orca terminal you opened (`orca terminal close`) once its work is done.
 - A second opinion is the same brief on a different model.
 - Give a fix round or follow-up to a fresh subagent with the original brief, later directives, and the prior report and branch. Resume the old subagent only when its checkout, uncommitted changes, or running process would be costly to move.
+
+## Acceptor
+
+The builder does not accept its own one-way door. Launch one fresh agent whose prompt opens with `Read <absolute path of the verify skill's folder>/acceptor.md and follow it.`, then gives only its inputs: the **Contract** text, the diff command, the head and base to test, and the pack path or the test commands. Paste the Contract rather than the progress file's path, and leave out your summary, evidence, and expectations.
+
+- Record its verdicts and observations, with the head and base, as the criteria's verdicts. Settle each criterion it lists as implied under **Contract** or **Decisions**.
+- A `fail` reopens the build step (bug-fix's **Red, then green**) and counts against Review's two rounds.
+- The revision that ships is the accepted one. After a later fix or rebase, apply `pr-care` step 4 before pushing: rerun what the change could affect, and reuse the rest with the reason.
+- When no fresh agent can run, each verdict reads `unverified: no independent acceptor`, followed by what you observed yourself, and the PR says so.
+
+The acceptor may run on another vendor's CLI, headless, editing no repo file. A check that must create test data goes to a fresh agent of your own vendor. Two conditions hold on every attempt, retries and fallbacks included: the user's instructions or the project pack permit sending this repo's content to that vendor, and the CLI runs without stopping at a permission prompt. When either fails, use a fresh agent of your own vendor and note the reason under **Decisions**.
 
 ## Cross-repo work
 
