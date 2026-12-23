@@ -1,7 +1,6 @@
 ---
 name: lyc-mode
-description: "One entry for a task: reach consensus with the user, then carry the work through investigation, fix, verification, and PR within the authority the user gave, composing lycstack's skills and stopping only where a human is needed."
-disable-model-invocation: true
+description: "Carry a code change from request to ready PR: consensus, build, review, verification, within the authority the user gave. Use when the user asks to change code, fix a bug, or carry a PR. A question about code stays outside it."
 ---
 
 # lyc-mode
