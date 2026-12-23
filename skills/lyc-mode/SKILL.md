@@ -33,6 +33,7 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 - Behavior change or bug fix with a cheap local test path → `tdd`. Without one, commit the closest executable check, red, before the fix.
 - A bug to reproduce and diagnose → `diagnosing-bugs`.
 - A fork you could settle by running something → `playbooks/prototype.md` instead of asking.
+- A run that costs money or will outlast the user's attention (a load test, a cloud job, an overnight batch) → `unattended-runs.md` beside this file (`${CLAUDE_SKILL_DIR}/unattended-runs.md`), before it starts.
 - Claiming a change works → `verify` when the repo has a **pack**: `bash ${CLAUDE_SKILL_DIR}/../verify/scripts/pack.sh`, in the verify skill's `scripts/` folder, prints the pack's path. Its output starts with `none` when there is no pack. Without a pack, prove each claim with tests and a local run, and say in the report that this is what verification used and that `setup-verify` builds a pack. Before the Verify step, a decision that depends on what can be verified reads only the pack's headings (`rg -n '^#' <pack.md>`); `verify` and the full pack are read at the Verify step.
 - Verify on a **one-way door** of any size (stored data, money, auth, a public contract) → a fresh agent accepts the work: `delegating.md` → Acceptor. Otherwise verify it yourself.
 - Review → `no-comments` and `review`, their reviewers launched together (feature's Review step).
