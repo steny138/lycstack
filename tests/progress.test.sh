@@ -142,6 +142,12 @@ passes 'the last verdict of a criterion' "$ONE" "$(printf -- '- Verify:\n  - AC1
 passes 'a verdict whose indented evidence retells an old failure' "$ONE" "$(printf -- '- Verify:\n  - AC1: pass — `npm test` → 12 passed\n    - AC1 fail on main before the fix')"
 passes 'a rerun nested under the failure it replaces' "$ONE" "$(printf -- '- Verify:\n  - AC1: fail — first run\n    - AC1: pass — `npm test` → 12 passed after the fix')"
 passes 'two verdicts on one line' "$TWO" "$(printf -- '- Verify:\n  - AC1 pass (`npm test`); AC2 pass (`curl`)')"
+passes 'a later mention of an old failure on the same line' "$ONE" "$(printf -- '- Verify:\n  - AC1: pass — `npm test` → 12 passed, AC1 fail on main before the fix')"
+passes 'an old failure retold under a grouped pass' "$TWO" "$(printf -- '- Verify:\n  - AC1, AC2: pass — `npm test` → 12 passed\n    - AC1 fail on main before the fix')"
+passes 'evidence that follows another criterion on the line' "$TWO" "$(printf -- '- Verify:\n  - AC1: pass, AC2 row shows it too: `npm test`\n  - AC2: pass — `npm test`')"
+passes 'Chinese verdict words with evidence' "$(printf '  - AC%s. x\n' 1 2 3)" "$(printf -- '- Verify:\n  - AC1：通過 — `npm test`\n  - AC2: 未驗證 — 沒有印表機\n  - AC3 無法驗證：沒有帳號')"
+passes 'evidence that starts with a Chinese verdict word' "$ONE" "$(printf -- '- Verify:\n  - AC1: 失敗的登入回傳 401 — `curl -i /login`')"
+passes 'a Chinese failure followed by the pass that replaced it' "$ONE" "$(printf -- '- Verify:\n  - AC1: 失敗 → 通過 — `npm test`')"
 passes 'evidence shared by the verdicts on the Verify line' "$TWO" '- Verify: AC1 pass, AC2 pass — `npm test` → 12 passed'
 passes 'evidence indented under the Verify line' "$ONE" "$(printf -- '- Verify: AC1 pass\n  - `npm test` → 12 passed')"
 passes 'evidence that starts with the word failed' "$ONE" "$(printf -- '- Verify:\n  - AC1: failed logins return 401 — `curl -i /login`')"
@@ -163,6 +169,20 @@ blocks 'a verdict that reads failed' "$ONE" "$(printf -- '- Verify:\n  - AC1: fa
 blocks 'a failed row in a table' "$ONE" "$(printf -- '- Verify:\n\n| AC1 | failed | `npm test` |')"
 blocks 'a criterion still pending' "$ONE" "$(printf -- '- Verify:\n  - AC1: pending — waits on data')"
 blocks 'a failed criterion nested under a grouped pass' "$TWO" "$(printf -- '- Verify:\n  - AC1, AC2: pass — `npm test`\n    - AC2: fail — no refund row')"
+blocks 'a fail after a pass on one bullet' "$TWO" "$(printf -- '- Verify:\n  - AC1: pass — `npm test` → ok; AC2: fail — 500')"
+blocks 'a fail without a colon after a pass on one bullet' "$TWO" "$(printf -- '- Verify:\n  - AC1 pass (`npm test`), AC2 fail, no refund row')"
+blocks 'a structured fail nested under a pass of the same criteria' "$TWO" "$(printf -- '- Verify:\n  - AC1–AC2: pass — `npm test`\n    - AC1–AC2: fail — latest run 500')"
+blocks 'a nested fail with the separator after the word' "$ONE" "$(printf -- '- Verify:\n  - AC1: pass — `npm test`\n    - AC1 (rerun) fail — 500')"
+blocks 'a failure that a later mention of a pass does not clear' "$ONE" "$(printf -- '- Verify:\n  - AC1: fail — 500, AC1 pass needs the new key')"
+for word in 失敗 未通過 不通過; do
+  blocks "$word" "$ONE" "$(printf -- '- Verify:\n  - AC1: %s，收到 500' "$word")"
+done
+blocks 'a Chinese verdict with no space before it' "$ONE" "$(printf -- '- Verify:\n  - AC1失敗：收到 500')"
+for word in 待驗證 待確認; do
+  blocks "$word" "$ONE" "$(printf -- '- Verify:\n  - AC1：%s（等資料）' "$word")"
+done
+blocks 'a bare 未驗證' "$ONE" "$(printf -- '- Verify:\n  - AC1：未驗證')"
+blocks 'a bare 通過' "$ONE" "$(printf -- '- Verify:\n  - AC1: 通過')"
 before=$(cksum "$d/.scratch/t/progress.md")
 gate "$d" >/dev/null
 expect 'gate writes nothing' "$(cksum "$d/.scratch/t/progress.md")" "$before"
