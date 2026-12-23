@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -u
 
-TEMPLATE="$(cd "$(dirname "$0")/.." && pwd)/progress-template.md"
+SCRIPTS=$(cd "$(dirname "$0")" && pwd)
+TEMPLATE="$SCRIPTS/../progress-template.md"
 
 field() {
   sed -n "s/^\*\*$2:\*\*[[:space:]]*//p" "$1" | head -n 1 | tr -d '`' | sed 's/[[:space:]]*$//'
@@ -75,26 +76,79 @@ verification_pending() {
   awk '/^## Final Verification/ { inside = 1; next } /^## / { inside = 0 } inside' "$1" | grep -qE '^[[:space:]]*- (Verify|Code review):[[:space:]]*pending\b'
 }
 
+acceptance() {
+  verification_pending "$1" && printf 'problem: Final Verification still says pending\n'
+  perl -CSD "$SCRIPTS/verdicts.pl" "$1"
+}
+
+owned_files() {
+  local file
+  while IFS= read -r file; do
+    owned_by_checkout "$file" && printf '%s\n' "$file"
+  done < <(progress_files)
+}
+
 gate() {
-  local input cwd file blocked=''
+  local input cwd file problems blocked=''
   input=$(cat)
   [ "$(printf '%s' "$input" | jq -r '.stop_hook_active // false')" = true ] && return 0
   cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
   cd "${cwd:-.}" 2>/dev/null || return 0
   checkout || return 0
   while IFS= read -r file; do
-    owned_by_checkout "$file" || continue
-    [ "$(task_state "$file")" = finished ] && verification_pending "$file" && blocked="$blocked $file"
-  done < <(progress_files)
+    [ "$(task_state "$file")" = finished ] || continue
+    problems=$(acceptance "$file" | sed -n 's/^problem: //p' | paste -sd ';' - | sed 's/;/; /g')
+    [ -n "$problems" ] && blocked="$blocked$file: $problems. "
+  done < <(owned_files)
   [ -n "$blocked" ] || return 0
-  jq -n --arg files "${blocked# }" '{
+  jq -n --arg blocked "$blocked" '{
     decision: "block",
-    reason: ("Every task in " + $files + " is done or n/a, but Final Verification still says pending. Record each acceptance criterion'"'"'s verdict and the code review outcome there, or set the unfinished task back to in-progress or blocked.")
+    reason: ("Every task is done or n/a, but the acceptance record is not finished. " + $blocked + "Record each acceptance criterion'"'"'s verdict with its evidence and the code review outcome under Final Verification, or set the unfinished task back to in-progress or blocked.")
   }'
+}
+
+fetch_git_state() {
+  local base counts offline=''
+  base=$(git symbolic-ref -q --short refs/remotes/origin/HEAD) || base=origin/main
+  GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes' perl -e 'alarm 20; exec @ARGV' \
+    git fetch -q origin "${base#origin/}" 2>/dev/null || offline=' (offline)'
+  if counts=$(git rev-list --left-right --count "HEAD...$base" 2>/dev/null); then
+    printf 'branch: %s\nbase: %s, %s ahead, %s behind%s\n' "${branch:-none}" "$base" ${counts} "$offline"
+  else
+    printf 'branch: %s\nbase: unknown%s\n' "${branch:-none}" "$offline"
+  fi
+  printf 'uncommitted: %s\n' "$(git status --porcelain | wc -l | tr -d ' ')"
+}
+
+check() {
+  local slug=${1:-} file found status=0
+  checkout || { printf 'not inside a git worktree\n' >&2; return 1; }
+  if [ -n "$slug" ]; then
+    file=$root/.scratch/$slug/progress.md
+    [ -f "$file" ] || { printf 'none: %s does not exist\n' "$file"; return 1; }
+    owned_by_checkout "$file" || { printf 'taken %s\n' "$file"; return 1; }
+  else
+    file=$(owned_files)
+    [ -n "$file" ] || { printf 'none: this checkout owns no progress file; progress.sh open <slug> starts one\n'; return 1; }
+    if [ "$(printf '%s\n' "$file" | wc -l)" -gt 1 ]; then
+      printf 'several progress files here; name one: %s\n' "$(printf '%s\n' "$file" | sed 's|/progress\.md$||; s|.*/||' | paste -sd ' ' -)"
+      return 1
+    fi
+  fi
+  if [ "$(task_state "$file")" = finished ]; then
+    found=$(acceptance "$file")
+    if printf '%s\n' "$found" | grep -q '^problem: '; then status=1; else printf 'ok %s\n' "$file"; fi
+    [ -n "$found" ] && printf '%s\n' "$found"
+  else
+    printf 'unfinished %s: verdicts are checked once every task is done or n/a\n' "$file"
+  fi
+  fetch_git_state
+  return $status
 }
 
 case ${1:-} in
   open) shift; open "$@" ;;
   gate) gate ;;
-  *) printf 'usage: progress.sh open <slug> | gate\n' >&2; exit 2 ;;
+  check) shift; check "$@" ;;
+  *) printf 'usage: progress.sh open <slug> | gate | check [slug]\n' >&2; exit 2 ;;
 esac

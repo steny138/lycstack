@@ -89,7 +89,7 @@ Keep each task's status true, because the progress band draws every task from it
 - Status goes inside the parentheses; a note after them follows a dash: `### 7. Ship (done) — <PR link>`.
 - A playbook's numbered steps are its tasks. The **Reply** paragraph after them is how you end, not a task: the final message is the reply, so a task for it would still read `pending` after you stop.
 
-With no code change, the **Verify** and **Code review** lines under **Final Verification** read `n/a: no code change`. The work is done only when every task is `done` or `n/a`, every acceptance criterion has a verdict under **Final Verification → Verify** (`after deploy` counts, with its check under **After Completion**; `post-deploy` replaces it with the result), and **Final Verification** has no `pending` left. Report outstanding checks separately from decisions. A check waiting for deployment stays under **After Completion**. Ask only when **Authority** requires it.
+With no code change, the **Verify** and **Code review** lines under **Final Verification** read `n/a: no code change`. The work is done only when every task is `done` or `n/a`, every acceptance criterion has a verdict with its evidence under **Final Verification → Verify** (`after deploy` counts, with its check under **After Completion**; `post-deploy` replaces it with the result), and **Final Verification** has no `pending` left. Report outstanding checks separately from decisions. A check waiting for deployment stays under **After Completion**. Ask only when **Authority** requires it.
 
 ## Consensus
 
@@ -132,5 +132,6 @@ For evidence meant to support a PR, record the tested head and the target-base S
 - The first sentence says what the outcome means for the user and what, if anything, they must do.
 - After a code change, explain the problem, what changes for the user, and how to check it in their words. Reuse the opening sentence for a small fix. For a complex flow, show before and after in a Mermaid diagram. Keep technical evidence below the explanation. Use the same explanation in the PR summary.
 - Each claim carries its evidence or the _speculation_ mark.
+- Before the reply that ends `feature`, `bug-fix`, or `pr-care`, run `bash ${CLAUDE_SKILL_DIR}/scripts/progress.sh check <task>`. Fix every `problem` line, and give its git state in one line of the reply.
 - Hand the user a check only when you lack the access or authority to run it, and name which.
 - End with the decisions waiting on the user; omit the section when there are none.
