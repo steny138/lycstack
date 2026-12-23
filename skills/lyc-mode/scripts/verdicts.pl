@@ -6,9 +6,11 @@ my $criterion = qr/[*_`]*AC\d+(?:[–—~～-]\d+)?(?![A-Za-z\d])[*_`]*/;
 my $dash      = qr/\s*[–—~～-]\s*/;
 my $joiner    = qr/$dash|\s*(?:[,，、;；\/&+]|and\b|和|及)\s*/;
 my $group     = qr/$criterion(?:$joiner$criterion)*/;
-my $bullet    = qr/^[\s|>*+-]*(?:\d+[.)]\s+)?/;
+my $bullet    = qr/^[\s|>*+-]*(?:\d+[.)]\s+)?(?:\[[ xX]\]\s+)?/;
 my $note      = qr/(?:\s*(?:\([^)]*\)|（[^）]*）))?/;
-my $separator = qr/[*_`]*\s*(?:[—–→:：(（|.。;；-]|$)/;
+my $separator = qr/[*_`]*\s*(?:[—–→:：(（|.。,，;；-]|$)/;
+my $waiting   = qr/pending|待驗證|待確認/i;
+my $settled   = qr/passed|pass|failed|fail|unverified|通過|失敗|未通過|不通過|未驗證|無法驗證/i;
 
 my %english = (
     passed => 'pass', failed => 'fail',
@@ -32,11 +34,18 @@ sub names { return join ', ', map { "AC$_" } sort { $a <=> $b } @_ }
 
 sub judge {
     my ($rest) = @_;
-    $rest =~ s/^([^\w<]*)(?:fail|失敗|未通過|不通過)\s*(?:→|->)\s*(?=pass|通過)/$1/i;
-    my ($before, $word, $text) = $rest =~ /^([^\w<]*)(pass|passed|unverified|fail|通過|失敗|未通過|不通過|未驗證|無法驗證|待驗證|待確認)\b(?!-\w)(.*)/i;
-    ($before, $word, $text) = $rest =~ /^([^\w<]*)(failed|pending)\b(?=$separator)(.*)/i unless $word;
-    return ('unrecognized', $rest, 0) unless $word;
-    return ($english{ lc $word } // lc $word, $text, $before =~ /[—–→:：|-]/ || $text =~ /^$separator/);
+    $rest =~ s/^([^\w<]*)(?:failed|fail|失敗|未通過|不通過)\s*(?:→|->|[,，]\s*then\b)\s*(?=pass|通過)/$1/i;
+    if ($rest =~ /^([^\w<]*)($settled|$waiting)\b(?!-\w)(.*)/) {
+        my ($before, $word, $text) = ($1, lc $2, $3);
+        my $closed = $text =~ /^$separator/;
+        return ($english{$word} // $word, $text, $closed || $before =~ /[—–→:：|-]/ ? 'verdict' : 'mention')
+            if $closed || $word !~ /^(?:failed|pending)$/;
+    }
+    return ($english{ lc $2 } // lc $2, "$1$3", 'verdict')
+        if $rest =~ /^(\s*\|.*?\|)[\s*_`]*($settled|$waiting)\b(?=$separator)(.*)/;
+    return ($english{ lc $2 } // lc $2, "$1$3", 'label')
+        if $rest =~ /^(.*[:：—–])[\s*_`]*($settled)\b(?=$separator)(?!\W*0\b)(.*)/;
+    return ('unrecognized', $rest, '');
 }
 
 my (%listed, %verdict, $current);
@@ -47,22 +56,35 @@ sub note_unrecognized {
     $verdict{$_} //= { word => 'unrecognized', evidence => \$text } for ids($text);
 }
 
-sub replaces_or_fills_gap {
-    my ($id, $structured) = @_;
-    return $structured || !$verdict{$id} || $verdict{$id}{word} =~ /^(?:pending|unrecognized)$/;
+sub undecided {
+    my ($id) = @_;
+    return !$verdict{$id} || $verdict{$id}{word} =~ /^(?:pending|unrecognized)$/;
 }
 
 sub read_verdicts {
-    my ($rest, $indent) = @_;
-    my $shared = '';
+    my ($rest, $indent, $top) = @_;
+    my ($shared, %read) = ('');
     while ($rest =~ /(?:^|[,，、;；。.])\s*($group)$note(.*?)(?=[,，、;；。.]\s*$group|$)/g) {
         my ($named, $judged) = ($1, $2);
-        my ($word, $text, $structured) = judge($judged);
+        my $leads = $top && $-[0] == 0;
+        my ($word, $text, $kind) = judge($judged);
         $shared .= $text;
-        my @open = $word eq 'unrecognized' ? () : grep { replaces_or_fills_gap($_, $structured) } ids($named) or next;
-        $current = { word => $word, evidence => \$shared, indent => $indent };
-        $verdict{$_} = $current for @open;
+        next if $word eq 'unrecognized';
+        my $replaces = $kind eq 'verdict' || ($kind eq 'mention' && $leads);
+        my @open = grep { $replaces || undecided($_) } ids($named) or next;
+        $current = { indent => $indent, evidence => [\$shared] };
+        $verdict{$_} = { word => $word, evidence => \$shared } for @open;
+        @read{@open} = ();
     }
+    return \%read;
+}
+
+sub add_evidence {
+    my ($id, $text) = @_;
+    my $known = $verdict{$id} // { word => 'unrecognized', evidence => \'' };
+    my $evidence = ${ $known->{evidence} } . $text;
+    $verdict{$id} = { word => $known->{word}, evidence => \$evidence };
+    return \$evidence;
 }
 
 while (my $line = <>) {
@@ -84,23 +106,22 @@ while (my $line = <>) {
         ($verifying, $current) = ($1 eq 'Verify', undef);
         next unless $verifying;
         my $rest = $2;
-        read_verdicts($rest, $indent);
+        read_verdicts($rest, $indent, 1);
         note_unrecognized($1) while $rest =~ /($group)/g;
         next;
     }
     next unless $verifying;
 
     my $nested = $current && $indent > $current->{indent};
-    ${ $current->{evidence} } .= "\n$line" if $nested;
+    if ($nested) { $$_ .= "\n$line" for @{ $current->{evidence} } }
 
     note_unrecognized($1) while $line =~ /~~(.*?)~~/g;
     $line =~ s/~~.*?~~//g;
     my ($verdicts, $named, $rest) = $line =~ /$bullet(($group)$note(.*))/ or do { $current = undef unless $nested; next };
-    unless ($nested) {
-        $current = { word => 'unrecognized', evidence => \$rest, indent => $indent };
-        $verdict{$_} = $current for ids($named);
-    }
-    read_verdicts($verdicts, $indent);
+    my $read = read_verdicts($verdicts, $indent, !$nested);
+    my @unread = grep { !exists $read->{$_} && !($nested && $verdict{$_}) } ids($named);
+    my @evidence = map { add_evidence($_, $rest) } @unread;
+    $current = { indent => $indent, evidence => \@evidence } unless $nested || %$read;
     note_unrecognized($1) while $rest =~ /[;；]\s*($group)/g;
 }
 

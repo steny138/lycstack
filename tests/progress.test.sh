@@ -183,6 +183,24 @@ for word in 待驗證 待確認; do
 done
 blocks 'a bare 未驗證' "$ONE" "$(printf -- '- Verify:\n  - AC1：未驗證')"
 blocks 'a bare 通過' "$ONE" "$(printf -- '- Verify:\n  - AC1: 通過')"
+FAILED='  - AC2: fail — HTTP 500'
+blocks 'a fail followed by a line of evidence' "$TWO" "$(printf -- '- Verify:\n  - AC1: pass — `pytest`\n%s\n  - AC2 evidence: `curl /refund` → 500' "$FAILED")"
+blocks 'a Chinese fail followed by a line of evidence' "$TWO" "$(printf -- '- Verify:\n  - AC1: pass — `pytest`\n  - AC2：失敗，收到 500\n  - AC2 補充：重跑仍然回傳 500')"
+passes 'a pass after the fail and its evidence' "$TWO" "$(printf -- '- Verify:\n  - AC1: pass — `pytest`\n%s\n  - AC2 evidence: `curl /refund` → 500\n  - AC2: pass — `curl /refund` → 200' "$FAILED")"
+passes 'a bare pass followed by a line of evidence' "$TWO" "$(printf -- '- Verify:\n  - AC1: pass — `pytest`\n  - AC2: pass\n  - AC2 evidence: `curl /refund` → 200')"
+blocks 'a grouped pass when the evidence line covers one criterion' "$TWO" "$(printf -- '- Verify:\n  - AC1, AC2: pass\n  - AC2 evidence: `curl /refund` → 200')"
+for comma in ', ' '，'; do
+  blocks "failed and a comma ($comma)" "$ONE" "$(printf -- '- Verify:\n  - AC1: failed%sreceived HTTP 500' "$comma")"
+  blocks "pending and a comma ($comma)" "$ONE" "$(printf -- '- Verify:\n  - AC1: pending%swaits on data' "$comma")"
+done
+passes 'failed replaced by passed on one line' "$ONE" "$(printf -- '- Verify:\n  - AC1: failed → passed — `npm test`')"
+passes 'a verdict behind a checkbox' "$ONE" "$(printf -- '- Verify:\n  - [x] AC1: pass — `npm test`')"
+blocks 'a failed row in a table that restates the criterion' "$TWO" "$(printf -- '- Verify:\n\n| AC1 | Shows the total | pass | `npm test` |\n| AC2 | Restores the balance | fail | HTTP 500 |')"
+blocks 'a fail after the restated criterion' "$TWO" "$(printf -- '- Verify:\n  - AC1: pass — `pytest`\n  - AC2. A refund restores the balance: fail — HTTP 500')"
+blocks 'a fail when a later line only expects a pass' "$TWO" "$(printf -- '- Verify:\n  - AC1: pass — `pytest`\n%s\n  - AC2 expected: pass — got 500' "$FAILED")"
+passes 'a pass when a later line reports the old failure' "$ONE" "$(printf -- '- Verify:\n  - AC1: pass — `npm test`\n  - AC1 on main: fail — HTTP 500')"
+passes 'a zero failure count in the evidence' "$ONE" "$(printf -- '- Verify:\n  - AC1: `node --test` — pass: 12, fail: 0')"
+passes 'a deferred criterion under a verdict on the Verify line' "$TWO" "$(printf -- '- Verify: AC1 pass (`npm test`)\n  - AC2: after deploy: check under After Completion')"
 before=$(cksum "$d/.scratch/t/progress.md")
 gate "$d" >/dev/null
 expect 'gate writes nothing' "$(cksum "$d/.scratch/t/progress.md")" "$before"
