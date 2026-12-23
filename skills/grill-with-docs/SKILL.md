@@ -64,4 +64,4 @@ Without a menu tool, write the round in text, one block per question, options li
 
 ## Done
 
-The interview is done when the frontier is empty: every branch with provenance visited, every resolved term in `GLOSSARY.md`, every qualifying decision offered as an ADR, every risk listed, nothing silently assumed. Then summarize the agreed decisions, listing the ones you settled by recommendation apart from the ones the user chose, and ask the user to confirm the shared understanding; act on it only after they confirm.
+The interview is done when the frontier is empty: every branch with provenance visited, every resolved term in `GLOSSARY.md`, every qualifying decision offered as an ADR, every risk listed, nothing silently assumed. Then summarize the agreed decisions, listing the ones you settled by recommendation apart from the ones the user chose, and act on them. Ask first only when a hard-to-reverse decision, or a risk that needs one, is still open.

@@ -18,7 +18,7 @@ A good test verifies behavior through a public interface and reads like a specif
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside.
 
-**Test only at agreed seams.** Before writing any test, write down the seams under test and confirm them with the user ("What's the public interface, and which seams should we test?"). When lyc-mode's progress file `.scratch/<task>/progress.md` exists, seams already recorded under **Decisions** count as confirmed; record new ones there. Agreeing seams up front lands testing effort on critical paths and complex logic.
+**Test only at agreed seams.** Before writing any test, write down the seams under test. Under lyc-mode, record them in the progress file's **Decisions** and proceed. Otherwise confirm them with the user ("What's the public interface, and which seams should we test?"). Agreeing seams up front lands testing effort on critical paths and complex logic.
 
 Choose the narrowest seam the codebase already tests at for that code path. When the shape of the interface is itself in question (module depth, where the seam belongs, what it exposes), read `../architect/SKILL.md` in full for the vocabulary.
 

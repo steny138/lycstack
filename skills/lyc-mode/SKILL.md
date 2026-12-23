@@ -111,14 +111,14 @@ The agreed requirement lives in **Contract**: the problem, the acceptance criter
 
 - The user names how far to go; when they do not, go to the playbook's default ending. Reversible steps the user names (branch, commit, push a feature branch, open a PR) are granted, not merely requested.
 - An investigation-only request stays read-only. Ask before changing code; on a yes, switch to `bug-fix` for wrong behavior or `feature` for new behavior, with the same progress file.
-- Compare review findings with **Contract** and **Decisions**. Record a known, accepted limitation against the original decision. Reopen it only if new evidence changes the impact or contradicts a premise. Explain what changed. A fix within the contract needs no new decision. Keep unrelated cleanup out of scope.
+- Compare review findings with **Contract** and **Decisions**. Every accepted decision, exception, and limitation stays closed: record a repeat finding against the original decision. Reopen it only on new evidence, meaning a change in the accepted content, in what references it, or in what will be released, and say what changed. When the impact is unknown, say so. A fix within the contract needs no new decision. Keep unrelated cleanup out of scope.
 - After `review`, fix the findings yourself for at most two rounds. Findings that remain after the second round go to the user. Record each finding under **Final Verification** with its resolution: the fixing task and commit, or the user's waiver and reason.
 
 For Ship, run file edits, push and PR creation separately. After a timeout or lost reply, compare the remote branch with local HEAD and look for a PR with the intended head and base before retrying. Reuse a matching result. If the outcome is still unknown, stop that mutation. Respect refusals and use the platform's approval process. Never expand permissions or write memory to get past a denial.
 
 Run every check you can reach. Stop and ask the user only for:
 
-1. **Data or a decision you cannot reach.** Give the checks attempted, the observed barrier and the smallest missing input or action. Finish independent checks first.
+1. **Data or a decision you cannot reach.** Give the checks attempted, the observed barrier and the smallest missing input or action. Before asking the user to paste, screenshot, log in, or trigger something, name the route you tried (CLI, API, logs, browser control) and why it failed. Finish independent checks first.
 2. **Irreversible or human-only steps**: deploy, real-device payment, merging a PR, force-pushing a shared branch, deleting data, sending messages to people outside the session. These stay stops even when the request names them ("fix it and deploy"): record them in **Authority** as requested, not granted, and ask for a go-ahead at the moment they come up, after everything before them is done. Each one left to the human goes under **After Completion** with the check that follows it.
 3. **A next step beyond the granted authority**, such as a review that would change the agreed requirement, or a risk the user must accept.
 
