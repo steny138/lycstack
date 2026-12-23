@@ -110,12 +110,15 @@ gate() {
 fetch_git_state() {
   local base counts offline=''
   base=$(git symbolic-ref -q --short refs/remotes/origin/HEAD) || base=origin/main
+  printf 'branch: %s\n' "${branch:-none}"
   GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes' perl -e 'alarm 20; exec @ARGV' \
     git fetch -q origin "${base#origin/}" 2>/dev/null || offline=' (offline)'
   if counts=$(git rev-list --left-right --count "HEAD...$base" 2>/dev/null); then
-    printf 'branch: %s\nbase: %s, %s ahead, %s behind%s\n' "${branch:-none}" "$base" ${counts} "$offline"
+    printf 'base: %s, %s ahead, %s behind%s\n' "$base" ${counts} "$offline"
+  elif git symbolic-ref -q refs/remotes/origin/HEAD >/dev/null; then
+    printf 'base: unknown%s\n' "$offline"
   else
-    printf 'branch: %s\nbase: unknown%s\n' "${branch:-none}" "$offline"
+    printf 'base: unknown, because origin/HEAD is unset (git remote set-head origin --auto sets it)\n'
   fi
   printf 'uncommitted: %s\n' "$(git status --porcelain | wc -l | tr -d ' ')"
 }

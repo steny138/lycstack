@@ -214,6 +214,10 @@ acceptance "$d" "$ONE" '- Verify: pending' 'in-progress' u
 expect 'check passes unfinished work and says so' "$(check "$d" u | grep -c '^unfinished .*/u/progress.md\|^exit 0')" '2'
 git -C "$d" remote set-url origin "$d/gone"
 expect 'check labels a base it could not fetch' "$(check "$d" u | grep '^base:')" 'base: origin/main, 1 ahead, 0 behind (offline)'
+git -C "$d" symbolic-ref -d refs/remotes/origin/HEAD
+expect 'check still uses origin/main when origin/HEAD is unset' "$(check "$d" u | grep '^base:')" 'base: origin/main, 1 ahead, 0 behind (offline)'
+git -C "$d" update-ref -d refs/remotes/origin/main
+expect 'check says why it does not know the base' "$(check "$d" u | grep '^base:')" 'base: unknown, because origin/HEAD is unset (git remote set-head origin --auto sets it)'
 
 h=$(mktemp -d)
 d=$(repo)
