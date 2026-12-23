@@ -19,7 +19,7 @@ The builder does not accept its own one-way door. Launch one fresh agent whose p
 - Record its verdicts and observations, with the head and base, as the criteria's verdicts. Settle each criterion it lists as implied under **Contract** or **Decisions**.
 - A `fail` reopens the build step (bug-fix's **Red, then green**) and counts against Review's two rounds.
 - The revision that ships is the accepted one. After a later fix or rebase, apply `pr-care` step 4 before pushing: rerun what the change could affect, and reuse the rest with the reason.
-- When no fresh agent can run, each verdict reads `unverified: no independent acceptor`, followed by what you observed yourself, and the PR says so.
+- When no fresh agent can run, a criterion you saw fail stays `fail`, and `after deploy` stays `after deploy`. Only a would-be `pass` reads `unverified: no independent acceptor`, followed by what you observed yourself. The PR says so.
 
 The acceptor may run on another vendor's CLI, headless, editing no repo file. A check that must create test data goes to a fresh agent of your own vendor. Two conditions hold on every attempt, retries and fallbacks included: the user's instructions or the project pack permit sending this repo's content to that vendor, and the CLI runs without stopping at a permission prompt. When either fails, use a fresh agent of your own vendor and note the reason under **Decisions**.
 

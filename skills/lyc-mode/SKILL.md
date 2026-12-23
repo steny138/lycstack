@@ -143,6 +143,6 @@ For evidence meant to support a PR, record the tested head and the target-base S
 - The first sentence says what the outcome means for the user and what, if anything, they must do.
 - After a code change, explain the problem, what changes for the user, and how to check it in their words. Reuse the opening sentence for a small fix. For a complex flow, show before and after in a Mermaid diagram. Keep technical evidence below the explanation. Use the same explanation in the PR summary.
 - Each claim carries its evidence or the _speculation_ mark.
-- Before the reply that ends `feature`, `bug-fix`, or `pr-care`, run `bash ${CLAUDE_SKILL_DIR}/scripts/progress.sh check <task>`. Fix every `problem` line, and give its git state in one line of the reply.
+- Before the reply that ends `feature`, `bug-fix`, or `pr-care`, run `bash ${CLAUDE_SKILL_DIR}/scripts/progress.sh check <task>`, in the `scripts/` folder beside this SKILL.md. Fix every `problem` line, and give its git state in one line of the reply.
 - Hand the user a check only when you lack the access or authority to run it, and name which.
 - End with the decisions waiting on the user; omit the section when there are none.
