@@ -15,6 +15,7 @@ Hand-off record for agents: a new session starts at **Resume Here**. Update it w
 - **Problem:** <who has it and why it matters>
 - **Acceptance criteria:**
   - AC1. <one observable sentence: what is true, and where it is seen>
+- **One-way door:** <none: reason | stored data, money, auth, or a public contract: what this change touches there>
 - **Out of scope:** <what this work will not do, or none>
 
 ## Playbooks
@@ -24,6 +25,7 @@ Hand-off record for agents: a new session starts at **Resume Here**. Update it w
 ## Decisions
 
 - <decision> — <the user's answer, or your reason; the principle that shaped it, if any>
+- **Four questions:** <what they changed in the approach, or that they changed nothing>
 
 ## Tasks
 
@@ -35,6 +37,7 @@ Hand-off record for agents: a new session starts at **Resume Here**. Update it w
 
 - Verify: <pending | n/a: no code change | one line per acceptance criterion:>
   - AC1: <pass | fail | unverified: missing route | after deploy: check under After Completion> — `<command>` → <observed result>
+- Acceptor: <n/a: no one-way door | the agent, head SHA, base SHA, and `uncommitted` when the change was | none: why no fresh agent could run>
 - Code review: <pending | n/a: no code change | each finding with its fixing commit, or its waiver and reason>
 
 ## Resume Here

@@ -100,8 +100,8 @@ expect 'gate reads tasks in a file with CRLF line endings' "$(gate "$d" | jq -r 
 
 acceptance() {
   mkdir -p "$1/.scratch/${5:-t}"
-  printf '**Workspace:** %s\n**Branch:** feat/x\n\n## Contract\n\n- **Acceptance criteria:**\n%s\n\n## Tasks\n\n### 1. Build (%s)\n\n## Final Verification\n\n%s\n- Code review: none\n\n## Resume Here\n\nnext\n' \
-    "$1" "$2" "${4:-done}" "$3" >"$1/.scratch/${5:-t}/progress.md"
+  printf '**Workspace:** %s\n**Branch:** feat/x\n\n## Contract\n\n- **Acceptance criteria:**\n%s\n%s\n\n## Decisions\n\n%s\n\n## Tasks\n\n### 1. Build (%s)\n\n## Final Verification\n\n%s\n- Code review: none\n\n## Resume Here\n\nnext\n' \
+    "$1" "$2" "${DOOR-- **One-way door:** none}" "${QUESTIONS-- **Four questions:** changed nothing}" "${4:-done}" "$3" >"$1/.scratch/${5:-t}/progress.md"
 }
 verdict() { gate "$1" | jq -r '.decision // empty'; }
 ONE='  - AC1. A receipt shows the total.'
@@ -201,6 +201,58 @@ blocks 'a fail when a later line only expects a pass' "$TWO" "$(printf -- '- Ver
 passes 'a pass when a later line reports the old failure' "$ONE" "$(printf -- '- Verify:\n  - AC1: pass — `npm test`\n  - AC1 on main: fail — HTTP 500')"
 passes 'a zero failure count in the evidence' "$ONE" "$(printf -- '- Verify:\n  - AC1: `node --test` — pass: 12, fail: 0')"
 passes 'a deferred criterion under a verdict on the Verify line' "$TWO" "$(printf -- '- Verify: AC1 pass (`npm test`)\n  - AC2: after deploy: check under After Completion')"
+SUB='  - AC1. A receipt shows the total.
+  - AC1b. A refund shows the total.
+  - AC1c. A void shows the total.'
+blocks 'a failed criterion with a letter suffix' "$SUB" "$(printf -- '- Verify:\n  - AC1: pass — `npm test`\n  - AC1b: fail — HTTP 500\n  - AC1c: pass — `npm test`')"
+expect 'gate names the suffixed criterion that failed' "$(gate "$d" | jq -r .reason | grep -c 'AC1b failed')" '1'
+acceptance "$d" "$SUB" "$(printf -- '- Verify:\n  - AC1, AC1c: pass — `npm test`')"
+expect 'gate names a suffixed criterion with no verdict' "$(gate "$d" | jq -r .reason | grep -c 'no verdict for AC1b\.')" '1'
+blocks 'a bare pass over suffixed criteria' "$SUB" "$(printf -- '- Verify:\n  - AC1/AC1b/AC1c: pass')"
+passes 'a grouped verdict over suffixed criteria' "$SUB" "$(printf -- '- Verify:\n  - AC1/AC1B/AC1c: pass — `npm test`')"
+passes 'a range of suffixed criteria' "$SUB" "$(printf -- '- Verify:\n  - AC1: pass — `npm test`\n  - AC1b–AC1c: pass — `npm test`')"
+blocks 'a failed criterion with a decimal suffix' "$(printf '  - AC1.1 x\n  - AC1.2 y')" "$(printf -- '- Verify:\n  - AC1.1: pass — `npm test`\n  - AC1.2: fail — HTTP 500')"
+for id in AC1.2b AC1ab AC1-b; do
+  blocks "a failed $id" "$(printf '  - AC1. x\n  - %s. y' "$id")" "$(printf -- '- Verify:\n  - AC1: pass — `npm test`\n  - %s: fail — HTTP 500' "$id")"
+done
+passes 'decimal criteria' "$(printf '  - AC1.1 x\n  - AC1.2 y')" "$(printf -- '- Verify:\n  - AC1.1: pass — `npm test`\n  - AC1.2: pass — `npm test`')"
+MONEY='- **One-way door:** money: refunds on void'
+PASSED='- Verify:
+  - AC1: pass — `npm test`'
+DOOR='' blocks 'criteria with no one-way door line' "$ONE" "$PASSED"
+DOOR=$(grep 'One-way door' "$ROOT/skills/lyc-mode/progress-template.md") blocks 'an unfilled one-way door line' "$ONE" "$PASSED"
+for none in 'none' 'None, a local script' 'none: a revert undoes it' 'n/a' '(none)' '無' '「無」' '否' '不適用' '不是，只改文案'; do
+  DOOR="- **One-way door:** $none" passes "a door that reads $none" "$ONE" "$PASSED"
+done
+for real in '無法復原：刪除訂單資料表' '未付款訂單退款' 'not reversible: drops a stored column' 'No schema change, but money: refunds on void' 'pending payments: money' 'No-show fee: charges the card' '待確認'; do
+  DOOR="- **One-way door:** $real" blocks "a pass on a door that reads $real" "$ONE" "$PASSED"
+done
+DOOR='- **單向門：** 金流' blocks 'a pass on a door with a Chinese label' "$ONE" "$PASSED"
+for passed in '已通過 — `npm test`' 'OK — `npm test`' '✅ `npm test`'; do
+  DOOR=$MONEY blocks "a pass on a one-way door written as $passed" "$ONE" "- Verify:
+  - AC1: $passed"
+done
+DOOR=$MONEY blocks 'a pass on a one-way door with no acceptor line' "$ONE" "$PASSED"
+expect 'gate names the door and both ways out' "$(gate "$d" | jq -r .reason | grep -c 'money.*acceptor.*unverified: no independent acceptor')" '1'
+DOOR=$MONEY blocks 'an unfilled acceptor line' "$ONE" "$PASSED
+$(grep 'Acceptor:' "$ROOT/skills/lyc-mode/progress-template.md")"
+for skipped in 'none: not deployed yet' 'n/a' '未派（未部署）' 'the builder ran the tests' 'skipped on 6d8a0454a' 'builder ran tests, order 20261224' 'none: could not run at head 6d8a0454a'; do
+  DOOR=$MONEY blocks "an acceptor line that reads $skipped" "$ONE" "$PASSED
+- Acceptor: $skipped"
+done
+DOOR=$MONEY passes 'a one-way door an acceptor tested' "$ONE" "$PASSED
+- Acceptor: fresh agent, head 6d8a0454a, base 7d584fa3f"
+for agent in 'no-context agent, head 6d8a0454a' '未參與實作的 agent，head `6d8a0454a`，uncommitted' 'fresh agent
+  - head: 6d8a0454a'; do
+  DOOR=$MONEY passes "an acceptor line that reads $agent" "$ONE" "$PASSED
+- Acceptor: $agent"
+done
+DOOR=$MONEY passes 'an acceptor line between the verdicts' "$TWO" "$(printf -- '- Verify:\n  - Acceptor: fresh agent, head 6d8a0454a\n  - AC1: pass — `npm test`\n  - AC2: pass — `npm test`')"
+DOOR=$MONEY blocks 'a fail listed under the acceptor' "$ONE" "$PASSED
+- Acceptor: fresh agent, head 6d8a0454a
+  - AC1: fail — refunded twice"
+DOOR=$MONEY passes 'a one-way door whose passes read unverified' "$ONE" "$(printf -- '- Verify:\n  - AC1: unverified: no independent acceptor — `npm test` → 12 passed\n- Acceptor: none: no agent tool here')"
+DOOR=$MONEY passes 'a one-way door left for after deploy' "$ONE" "$(printf -- '- Verify:\n  - AC1: after deploy: check under After Completion')"
 before=$(cksum "$d/.scratch/t/progress.md")
 gate "$d" >/dev/null
 expect 'gate writes nothing' "$(cksum "$d/.scratch/t/progress.md")" "$before"
@@ -218,6 +270,12 @@ printf '/.scratch/\n' >>"$d/.git/info/exclude"
 touch "$d/loose"
 expect 'check passes finished work and prints the git state' "$(check "$d")" \
   "$(printf 'ok %s/.scratch/t/progress.md\nbranch: feat/x\nbase: origin/main, 1 ahead, 0 behind\nuncommitted: 1\nexit 0' "$d")"
+QUESTIONS='' acceptance "$d" "$ONE" "$PASSED"
+expect 'check warns when the four questions have no answer' "$(check "$d" t | grep -c '^warning: .*[Ff]our questions\|^exit 0')" '2'
+QUESTIONS=$(grep 'Four questions' "$ROOT/skills/lyc-mode/progress-template.md") acceptance "$d" "$ONE" "$PASSED"
+expect 'check warns when the four questions keep the placeholder' "$(check "$d" t | grep -c '^warning: .*[Ff]our questions')" '1'
+QUESTIONS='- 四個問題：根因是排程時間' acceptance "$d" "$ONE" "$PASSED"
+expect 'check reads the four questions in Chinese' "$(check "$d" t | grep -c 'warning')" '0'
 acceptance "$d" "$ONE" "$(printf -- '- Verify:\n  - AC1: pass — looks right')"
 expect 'check warns about a pass that names no command, file:line, or artifact' "$(check "$d" t | grep -c '^warning: .*AC1\|^exit 0')" '2'
 acceptance "$d" "$ONE" "$(printf -- '- Verify:\n  - AC1: pass')"
