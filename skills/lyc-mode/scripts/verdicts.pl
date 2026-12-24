@@ -2,7 +2,8 @@ use strict;
 use warnings;
 use utf8;
 
-my $criterion = qr/[*_`]*AC\d+(?:[–—~～-]\d+)?(?![A-Za-z\d])[*_`]*/;
+my $number    = qr/\d+(?:\.\d+)*(?:-?[A-Za-z]|[A-Za-z]{2})?(?![A-Za-z\d])/;
+my $criterion = qr/[*_`]*AC$number(?:[–—~～-]$number)?[*_`]*/;
 my $dash      = qr/\s*[–—~～-]\s*/;
 my $joiner    = qr/$dash|\s*(?:[,，、;；\/&+]|and\b|和|及)\s*/;
 my $group     = qr/$criterion(?:$joiner$criterion)*/;
@@ -12,6 +13,9 @@ my $separator = qr/[*_`]*\s*(?:[—–→:：(（|.。,，;；-]|$)/;
 my $waiting   = qr/pending|待驗證|待確認/i;
 my $settled   = qr/passed|pass|failed|fail|unverified|通過|失敗|未通過|不通過|未驗證|無法驗證/i;
 
+my $none      = qr/^(?:none|no|n\/a|無|沒有|否|不適用|不是|不涉及|非單向門)\s*(?:$|[^\w\s-]|-\s)/i;
+my $tested    = qr/(?<![A-Za-z])head[^\w\n]*[0-9a-f]{7,40}(?![0-9A-Za-z])/i;
+
 my %english = (
     passed => 'pass', failed => 'fail',
     通過 => 'pass', 失敗 => 'fail', 未通過 => 'fail', 不通過 => 'fail',
@@ -20,8 +24,21 @@ my %english = (
 
 sub ids {
     my ($names, @ids) = @_;
-    push @ids, $1 .. ($2 // $1) while $names =~ /AC(\d+)[*_`]*(?:$dash[*_`]*(?:AC)?(\d+))?/g;
+    push @ids, span(lc $1, lc($2 // $1)) while $names =~ /AC($number)[*_`]*(?:$dash[*_`]*(?:AC)?($number))?/g;
     return @ids;
+}
+
+sub span {
+    my ($first, $last) = @_;
+    return $first .. $last if "$first$last" !~ /\D/;
+    my ($base, $from) = $first =~ /^(\d+)([a-z])$/;
+    return map { "$base$_" } $from .. $1 if $base && $last =~ /^$base([a-z])$/;
+    return $first eq $last ? $first : ($first, $last);
+}
+
+sub field {
+    my ($line, $name) = @_;
+    return $line =~ /^\W*(?:$name)[*_`]*\s*[:：](.*)/i && filled($1) ? $1 =~ s/^\W+//r : undef;
 }
 
 sub filled {
@@ -30,7 +47,13 @@ sub filled {
     return $text =~ /\w/;
 }
 
-sub names { return join ', ', map { "AC$_" } sort { $a <=> $b } @_ }
+sub claims_pass {
+    my ($found) = @_;
+    return 1 if $found->{word} eq 'pass' || $found->{word} eq 'passed';
+    return $found->{word} eq 'unrecognized' && filled(${ $found->{evidence} }) && ${ $found->{evidence} } !~ /after deploy|部署後/i;
+}
+
+sub names { return join ', ', map { "AC$_" } sort { ($a =~ /^(\d+)/)[0] <=> ($b =~ /^(\d+)/)[0] || $a cmp $b } @_ }
 
 sub judge {
     my ($rest) = @_;
@@ -50,6 +73,7 @@ sub judge {
 
 my (%listed, %verdict, $current);
 my ($section, $verifying) = ('', 0);
+my ($door, $acceptor, $accepting, $questioned) = ('', '', undef, 0);
 
 sub note_unrecognized {
     my ($text) = @_;
@@ -94,14 +118,22 @@ while (my $line = <>) {
         ($verifying, $current) = (1, undef);
         next;
     }
+    $questioned ||= defined field($line, 'Four questions|四個問題|四問');
     if ($section =~ /^Contract/) {
+        $door = field($line, 'One-way door|單向門') // $door;
         $line =~ s/~~.*?~~//g;
-        $listed{$1} = 1 if $line =~ /$bullet[*_`]*AC(\d+)\b(.*)/ && filled($2);
+        $listed{ lc $1 } = 1 if $line =~ /$bullet[*_`]*AC($number)(.*)/ && filled($2);
         next;
     }
     next unless $section =~ /^Final Verification/ && $line =~ /\S/;
 
     my $indent = length(($line =~ /^(\s*)/)[0]);
+    if ($line =~ /^\W*Acceptor\b/) {
+        ($acceptor, $accepting, $current) = (field($line, 'Acceptor') // '', $indent, undef);
+        next;
+    }
+    $accepting = undef if defined $accepting && $indent <= $accepting;
+    $acceptor .= "\n$line" if defined $accepting;
     if ($line =~ /^\W*(Verify|Code review)\b[\s:：*]*(.*)/) {
         ($verifying, $current) = ($1 eq 'Verify', undef);
         next unless $verifying;
@@ -139,7 +171,15 @@ for my $id (keys %verdict) {
     elsif ($word =~ /^pass/ && $text !~ /`[^`]+`|\w\.[A-Za-z]|:\/\/|\/\w|\]\(|<img/) { push @uncited, $id }
 }
 
+my @passed   = grep { claims_pass($verdict{$_}) } keys %verdict;
+my $accepted = $acceptor =~ $tested && $acceptor !~ $none;
+
+print "problem: Contract does not say whether this change is a one-way door, so fill its One-way door line\n" if %listed && $door eq '';
+print "problem: one-way door ($door) but the Acceptor line does not read `<agent>, head <commit>`, so run an acceptor, or record ",
+    names(@passed), " as `unverified: no independent acceptor`, or start the door line with `none:` when it is not one\n"
+    if @passed && $door ne '' && $door !~ $none && !$accepted;
 print 'problem: no verdict for ', names(@missing), "\n" if @missing;
 print 'problem: no evidence after the verdict of ', names(@empty), "\n" if @empty;
 print 'problem: ', names(@failed), " failed, so reopen the task that fixes it, or mark that task blocked when the user must decide\n" if @failed;
+print "warning: no answer on a Four questions line\n" if %listed && !$questioned;
 print 'warning: the pass of ', names(@uncited), " names no command, file:line, or artifact\n" if @uncited;

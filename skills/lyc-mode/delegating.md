@@ -14,11 +14,12 @@ When a report arrives, answer the original question in the user's language. Conn
 
 ## Acceptor
 
-The builder does not accept its own one-way door. Launch one fresh agent whose prompt opens with `Read <absolute path of the verify skill's folder>/acceptor.md and follow it.`, then gives only its inputs: the **Contract** text, the diff command, the head and base to test, and the pack path or the test commands. Paste the Contract rather than the progress file's path, and leave out your summary, evidence, and expectations.
+The builder does not accept its own one-way door. Launch one fresh agent whose prompt opens with `Read <absolute path of the verify skill's folder>/acceptor.md and follow it.`, then gives only its inputs: the **Contract** text, the diff command, the head and base to test, the uncommitted files when you may not commit yet, and the pack path or the test commands. Paste the Contract rather than the progress file's path, and leave out your summary, evidence, and expectations.
 
-- Record its verdicts and observations, with the head and base, as the criteria's verdicts. Settle each criterion it lists as implied under **Contract** or **Decisions**.
+- Record its verdicts and observations as the criteria's verdicts, and the agent with the head and base it tested on the **Acceptor** line. `progress.sh` blocks a `pass` on a one-way door without that line. Settle each criterion it lists as implied under **Contract** or **Decisions**.
 - A `fail` reopens the build step (bug-fix's **Red, then green**) and counts against Review's two rounds.
 - The revision that ships is the accepted one. After a later fix or rebase, apply `pr-care` step 4 before pushing: rerun what the change could affect, and reuse the rest with the reason.
+- Run it before deploy too: it uses the tests and the local path, and marks what only a deployed environment shows.
 - When no fresh agent can run, a criterion you saw fail stays `fail`, and `after deploy` stays `after deploy`. Only a would-be `pass` reads `unverified: no independent acceptor`, followed by what you observed yourself. The PR says so.
 
 The acceptor may run on another vendor's CLI, headless, editing no repo file. A check that must create test data goes to a fresh agent of your own vendor. Two conditions hold on every attempt, retries and fallbacks included: the user's instructions or the project pack permit sending this repo's content to that vendor, and the CLI runs without stopping at a permission prompt. When either fails, use a fresh agent of your own vendor and note the reason under **Decisions**.

@@ -70,6 +70,8 @@ Shape and Root cause end by answering these about the approach, before any code:
 3. What decision or user outcome does this serve, and would the result change it?
 4. What is the smallest approach that also works?
 
+The answer goes on the **Four questions** line under **Decisions**.
+
 ## Playbooks
 
 | Playbook | When | Default ending |
@@ -105,7 +107,7 @@ With no code change, the **Verify** and **Code review** lines under **Final Veri
 
 When the request has a reading that would change scope, behavior, or architecture, reach consensus before execution, with the user present, through `grill-with-docs`: each hard-to-reverse decision goes through a menu (`AskUserQuestion` where available), recommended option first. The rest take your recommendation and appear in the final report as yours. When the goal and authority are clear, start directly. Record each decision under **Decisions** in the progress file. Before executing, list every decision the conversation settled, one line each, and add any that has no line under **Decisions**: a cold-start session sees only the file. After consensus, do every reversible step without stopping; this mode overrides any global rule that asks for plan confirmation before editing.
 
-The agreed requirement lives in **Contract**: the problem, the acceptance criteria (each one observable sentence), and what is out of scope. `grill-with-docs` fills it when it runs. When it is skipped, write the acceptance criteria yourself from the request, state them to the user, and keep building in the same turn without waiting for a reply; a later correction from the user rewrites them. Bug-fix writes its AC1 from the reproduction. A request with no code change (an investigation) marks Contract `n/a: no code change`. Later steps check against Contract: tests, the claims `verify` proves, `review`'s Spec axis, the PR's evidence, and `pr-care`'s triage of review threads.
+The agreed requirement lives in **Contract**: the problem, the acceptance criteria (each one observable sentence), whether the change is a **one-way door**, and what is out of scope. `grill-with-docs` fills it when it runs. When it is skipped, write the acceptance criteria yourself from the request, state them to the user, and keep building in the same turn without waiting for a reply; a later correction from the user rewrites them. Bug-fix writes its AC1 from the reproduction. Judge the door by what the code touches, and again when the scope grows. A request with no code change (an investigation) marks Contract `n/a: no code change`. Later steps check against Contract: tests, the claims `verify` proves, `review`'s Spec axis, the PR's evidence, and `pr-care`'s triage of review threads.
 
 ## Authority
 
@@ -143,6 +145,6 @@ For evidence meant to support a PR, record the tested head and the target-base S
 - The first sentence says what the outcome means for the user and what, if anything, they must do.
 - After a code change, explain the problem, what changes for the user, and how to check it in their words. Reuse the opening sentence for a small fix. For a complex flow, show before and after in a Mermaid diagram. Keep technical evidence below the explanation. Use the same explanation in the PR summary.
 - Each claim carries its evidence or the _speculation_ mark.
-- Before the reply that ends `feature`, `bug-fix`, or `pr-care`, run `bash ${CLAUDE_SKILL_DIR}/scripts/progress.sh check <task>`, in the `scripts/` folder beside this SKILL.md. Fix every `problem` line, and give its git state in one line of the reply.
+- Before the reply that ends `feature`, `bug-fix`, or `pr-care`, run `bash ${CLAUDE_SKILL_DIR}/scripts/progress.sh check <task>`, in the `scripts/` folder beside this SKILL.md. Fix every `problem` line, fix each `warning` or give its reason in the reply, and give its git state in one line of the reply.
 - Hand the user a check only when you lack the access or authority to run it, and name which.
 - End with the decisions waiting on the user; omit the section when there are none.
