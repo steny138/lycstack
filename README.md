@@ -15,7 +15,7 @@ Skills are then available as `lycstack:<skill>`, e.g. `/lycstack:lyc-mode`.
 - **[lyc-mode](./skills/lyc-mode/SKILL.md)**: One entry for a task: consensus first, then investigation, fix, verification, and PR within the granted authority. It routes to playbooks (feature, bug-fix, investigation, pr-care, prototype, eval, session-pickup, pause-safely, post-deploy) and reads the skills below as each step needs them, recording progress in a resumable `.scratch/<task>/progress.md`.
   Code changes come with a plain-language explanation and a check the reader can try. Complex flows include a before/after diagram.
   For a [read-only deployment inventory](skills/lyc-mode/deployment-status.md), ask which environments contain a change. The project supplies its own lookup in its private verification pack. Deployment history and the running version are reported separately.
-- **[verify](./skills/verify/SKILL.md)**: Prove a change works on the service's real dev or qat environment through a private per-project pack in `~/.config/lyc-env/`, leaving evidence that outlives the run. The only skill the agent may start on its own.
+- **[verify](./skills/verify/SKILL.md)**: Prove a change works on the service's real dev or qat environment through a private per-project pack in `~/.config/lyc-env/`, leaving evidence that outlives the run. The agent may start this and lyc-mode on its own.
 - **[setup-verify](./skills/setup-verify/SKILL.md)**: Build a repo's private verification pack and prove it by running `verify` once.
 
 ## Progress band (optional mod)

@@ -1,7 +1,6 @@
 ---
 name: lyc-mode
-description: "One entry for a task: reach consensus with the user, then carry the work through investigation, fix, verification, and PR within the authority the user gave, composing lycstack's skills and stopping only where a human is needed."
-disable-model-invocation: true
+description: "Carry a code change from request to ready PR: consensus, build, review, verification, within the authority the user gave. Use when the user asks to change code, fix a bug, or carry a PR. A question about code stays outside it."
 ---
 
 # lyc-mode
@@ -33,7 +32,9 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 - Behavior change or bug fix with a cheap local test path → `tdd`. Without one, commit the closest executable check, red, before the fix.
 - A bug to reproduce and diagnose → `diagnosing-bugs`.
 - A fork you could settle by running something → `playbooks/prototype.md` instead of asking.
+- A run that costs money or will outlast the user's attention (a load test, a cloud job, an overnight batch) → `unattended-runs.md` beside this file (`${CLAUDE_SKILL_DIR}/unattended-runs.md`), before it starts.
 - Claiming a change works → `verify` when the repo has a **pack**: `bash ${CLAUDE_SKILL_DIR}/../verify/scripts/pack.sh`, in the verify skill's `scripts/` folder, prints the pack's path. Its output starts with `none` when there is no pack. Without a pack, prove each claim with tests and a local run, and say in the report that this is what verification used and that `setup-verify` builds a pack. Before the Verify step, a decision that depends on what can be verified reads only the pack's headings (`rg -n '^#' <pack.md>`); `verify` and the full pack are read at the Verify step.
+- Verify on a **one-way door** of any size (stored data, money, auth, a public contract) → a fresh agent accepts the work: `delegating.md` → Acceptor. Otherwise verify it yourself.
 - Review → `no-comments` and `review`, their reviewers launched together (feature's Review step).
 - PR body → `pr` for its structure, then `technical-writing` for its prose. Commit messages and English docs → `technical-writing`.
 - Prose for the user, your reply included → `unslop`.
@@ -59,6 +60,15 @@ Read the leaf skill `../principle-<name>/SKILL.md` in full for any principle you
 - **guard-the-context-window** — large outputs, long files, fan-out. Route bulk to subagents.
 - **never-block-on-the-human** — tempted to ask "should I?" on reversible work. Proceed.
 - **encode-lessons-in-structure** — writing the same instruction twice. Encode it as a check.
+
+## Four questions
+
+Shape and Root cause end by answering these about the approach, before any code:
+
+1. Is this the cause, or where the symptom showed? What observation would tell them apart, and has it been made?
+2. Which system already owns this state or fact? Can it be read there instead of stored again?
+3. What decision or user outcome does this serve, and would the result change it?
+4. What is the smallest approach that also works?
 
 ## Playbooks
 
@@ -89,7 +99,7 @@ Keep each task's status true, because the progress band draws every task from it
 - Status goes inside the parentheses; a note after them follows a dash: `### 7. Ship (done) — <PR link>`.
 - A playbook's numbered steps are its tasks. The **Reply** paragraph after them is how you end, not a task: the final message is the reply, so a task for it would still read `pending` after you stop.
 
-With no code change, the **Verify** and **Code review** lines under **Final Verification** read `n/a: no code change`. The work is done only when every task is `done` or `n/a`, every acceptance criterion has a verdict under **Final Verification → Verify** (`after deploy` counts, with its check under **After Completion**; `post-deploy` replaces it with the result), and **Final Verification** has no `pending` left. Report outstanding checks separately from decisions. A check waiting for deployment stays under **After Completion**. Ask only when **Authority** requires it.
+With no code change, the **Verify** and **Code review** lines under **Final Verification** read `n/a: no code change`. The work is done only when every task is `done` or `n/a`, every acceptance criterion has a verdict with its evidence under **Final Verification → Verify** (`after deploy` counts, with its check under **After Completion**; `post-deploy` replaces it with the result), and **Final Verification** has no `pending` left. Report outstanding checks separately from decisions. A check waiting for deployment stays under **After Completion**. Ask only when **Authority** requires it.
 
 ## Consensus
 
@@ -101,14 +111,15 @@ The agreed requirement lives in **Contract**: the problem, the acceptance criter
 
 - The user names how far to go; when they do not, go to the playbook's default ending. Reversible steps the user names (branch, commit, push a feature branch, open a PR) are granted, not merely requested.
 - An investigation-only request stays read-only. Ask before changing code; on a yes, switch to `bug-fix` for wrong behavior or `feature` for new behavior, with the same progress file.
-- Compare review findings with **Contract** and **Decisions**. Record a known, accepted limitation against the original decision. Reopen it only if new evidence changes the impact or contradicts a premise. Explain what changed. A fix within the contract needs no new decision. Keep unrelated cleanup out of scope.
+- Compare review findings with **Contract** and **Decisions**. Every accepted decision, exception, and limitation stays closed: record a repeat finding against the original decision. Reopen it only on new evidence, meaning a change in the accepted content, in what references it, or in what will be released, and say what changed. When the impact is unknown, say so. A fix within the contract needs no new decision. Keep unrelated cleanup out of scope.
+- **Run grant**, the one exception to the stops below: the user may grant, once, named create, run, and destroy operations on resources this task itself creates, within a stated cost cap and expiry. Ask for it before any spend, and record its words, cap, and expiry in **Authority**. Shared resources stay outside it, and without the user's words there is no grant.
 - After `review`, fix the findings yourself for at most two rounds. Findings that remain after the second round go to the user. Record each finding under **Final Verification** with its resolution: the fixing task and commit, or the user's waiver and reason.
 
 For Ship, run file edits, push and PR creation separately. After a timeout or lost reply, compare the remote branch with local HEAD and look for a PR with the intended head and base before retrying. Reuse a matching result. If the outcome is still unknown, stop that mutation. Respect refusals and use the platform's approval process. Never expand permissions or write memory to get past a denial.
 
 Run every check you can reach. Stop and ask the user only for:
 
-1. **Data or a decision you cannot reach.** Give the checks attempted, the observed barrier and the smallest missing input or action. Finish independent checks first.
+1. **Data or a decision you cannot reach.** Give the checks attempted, the observed barrier and the smallest missing input or action. Before asking the user to paste, screenshot, log in, or trigger something, name the route you tried (CLI, API, logs, browser control) and why it failed. Finish independent checks first.
 2. **Irreversible or human-only steps**: deploy, real-device payment, merging a PR, force-pushing a shared branch, deleting data, sending messages to people outside the session. These stay stops even when the request names them ("fix it and deploy"): record them in **Authority** as requested, not granted, and ask for a go-ahead at the moment they come up, after everything before them is done. Each one left to the human goes under **After Completion** with the check that follows it.
 3. **A next step beyond the granted authority**, such as a review that would change the agreed requirement, or a risk the user must accept.
 
@@ -118,7 +129,7 @@ For decisions at any stage, use the available question menu, with the recommenda
 
 ## Delegating
 
-Before briefing a subagent or dispatching work in another repo, read `delegating.md` beside this SKILL.md (`${CLAUDE_SKILL_DIR}/delegating.md`). A reviewer that a skill dispatches with its own prompt (`review`, `no-comments`) follows that skill instead. You own every subagent's work: review its diff and write your own summary.
+Before briefing a subagent, dispatching an acceptor, or dispatching work in another repo, read `delegating.md` beside this SKILL.md (`${CLAUDE_SKILL_DIR}/delegating.md`). A reviewer that a skill dispatches with its own prompt (`review`, `no-comments`) follows that skill instead. You own every subagent's work: review its diff and write your own summary.
 
 ## Evidence
 
@@ -132,5 +143,6 @@ For evidence meant to support a PR, record the tested head and the target-base S
 - The first sentence says what the outcome means for the user and what, if anything, they must do.
 - After a code change, explain the problem, what changes for the user, and how to check it in their words. Reuse the opening sentence for a small fix. For a complex flow, show before and after in a Mermaid diagram. Keep technical evidence below the explanation. Use the same explanation in the PR summary.
 - Each claim carries its evidence or the _speculation_ mark.
+- Before the reply that ends `feature`, `bug-fix`, or `pr-care`, run `bash ${CLAUDE_SKILL_DIR}/scripts/progress.sh check <task>`, in the `scripts/` folder beside this SKILL.md. Fix every `problem` line, and give its git state in one line of the reply.
 - Hand the user a check only when you lack the access or authority to run it, and name which.
 - End with the decisions waiting on the user; omit the section when there are none.
