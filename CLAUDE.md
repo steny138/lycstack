@@ -28,7 +28,7 @@ Any change under `skills/`, `hooks/`, or the root `.claude-plugin/` bumps `versi
 `evals/` holds lyc-mode cases whose graders check tool calls and files, not prose. Before merging a change to how a skill behaves, run them on both the branch and `main`, and compare the scores:
 
 ```bash
-claude plugin eval . --scaffold --allow-tools Bash Write Edit --trust-plugin --no-publish
+bash scripts/eval.sh
 ```
 
-Each run spends your own Claude credit, so CI does not run them. `--case <glob>` picks cases and takes one value. A new behavior that lyc-mode must keep gets a case. Before you rely on a grader, run it against `main` or the old behavior and see it fail.
+Each run spends your own Claude credit, so CI does not run them. `scripts/eval.sh <case-glob> [options]` picks cases and passes options on; it runs them under neutral names, because an agent can see its case's folder name. Three runs can all agree by chance: rerun a surprising score with more runs before trusting it. A new behavior that lyc-mode must keep gets a case. Before you rely on a grader, run it against `main` or the old behavior and see it fail.

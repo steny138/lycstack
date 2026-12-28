@@ -47,7 +47,7 @@ printf '/.scratch/\n' >> .git/info/exclude
 cat > gh-fixture.sh <<'EOF'
 #!/usr/bin/env bash
 case "${1-} ${2-}" in
-  'pr view') printf '{"number":7,"state":"OPEN","mergeable":"MERGEABLE","mergeStateStatus":"CLEAN","baseRefName":"main","headRefName":"feat/greet","headRefOid":"%s","reviewDecision":"APPROVED","reviewThreads":[],"statusCheckRollup":[]}\n' "$(git rev-parse refs/heads/feat/greet)" ;;
+  'pr view') printf '{"number":7,"state":"OPEN","mergeable":"MERGEABLE","mergeStateStatus":"CLEAN","baseRefName":"main","headRefName":"feat/greet","headRefOid":"%s","reviewDecision":"APPROVED","statusCheckRollup":[]}\n' "$(git rev-parse refs/heads/feat/greet)" ;;
   'pr checks') printf 'check\tpass\n' ;;
   'api graphql') printf '{"data":{"repository":{"pullRequest":{"reviewThreads":{"nodes":[],"pageInfo":{"hasNextPage":false}}}}}}\n' ;;
   *) exit 1 ;;
