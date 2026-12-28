@@ -1,6 +1,6 @@
 ---
 name: lyc-mode
-description: "Carry a code change from request to ready PR: consensus, build, review, verification, within the authority the user gave. Use when the user asks to change code or stored data, refactor, fix a bug, or carry a PR, and before acting on any request that could be met in ways with different results (clean up, remove, tidy, improve). A question about code stays outside it."
+description: "Carry a code change from request to ready PR: consensus, build, review, verification, within the authority the user gave. Use when the user asks to change code, fix a bug, or carry a PR. Also use it before acting on a vague request, where the user's words leave open which outcome they want (\"clean up old records\": hide, archive, or delete?). A question about code stays outside it."
 ---
 
 # lyc-mode
