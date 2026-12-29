@@ -30,7 +30,7 @@ check_skills() {
         *) grep -qE "^- .*→.*\`$name\`" "$ROUTER" ;;
       esac || fail "$dir: no trigger line in $ROUTER"
     fi
-    if [ "$name" = verify ] || [ "$name" = lyc-mode ] || [ "$name" = how ]; then
+    if [ "$name" = verify ] || [ "$name" = lyc-mode ] || [ "$name" = how ] || [ "$name" = benchmark-checklist ]; then
       frontmatter "$skill" | grep -qx 'disable-model-invocation: true' && fail "$skill: disable-model-invocation must be absent; $name is invoked by the model"
     else
       frontmatter "$skill" | grep -qx 'disable-model-invocation: true' || fail "$skill: disable-model-invocation: true is missing"

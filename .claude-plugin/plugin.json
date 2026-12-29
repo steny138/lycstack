@@ -6,6 +6,7 @@
   "license": "MIT",
   "skills": [
     "./skills/architect",
+    "./skills/benchmark-checklist",
     "./skills/bro",
     "./skills/correct",
     "./skills/diagnosing-bugs",

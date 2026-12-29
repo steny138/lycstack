@@ -40,6 +40,7 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 - Prose for the user, your reply included → `unslop`.
 - The user asks how something works or behaves, or a brief asks another session for such facts → `how`; why it is this way → `why`; to catch up → `ketchup`; for plain words → `bro`.
 - `progress.sh open` printed `created` and at least one `other` line → `recall`.
+- A performance number you measured or will report (benchmark, load test, speedup, regression) → `benchmark-checklist`.
 - A question that needs primary sources → `research`.
 - The same correction a second time → `correct`. The user says "reflect" → `reflect`.
 - Writing or editing a skill, CLAUDE.md, or AGENTS.md → `writing-for-agents`.

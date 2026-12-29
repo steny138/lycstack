@@ -17,6 +17,7 @@ Skills are then available as `lycstack:<skill>`, e.g. `/lycstack:lyc-mode`.
   For a [read-only deployment inventory](skills/lyc-mode/deployment-status.md), ask which environments contain a change. The project supplies its own lookup in its private verification pack. Deployment history and the running version are reported separately.
 - **[verify](./skills/verify/SKILL.md)**: Prove a change works on the service's real dev or qat environment through a private per-project pack in `~/.config/lyc-env/`, leaving evidence that outlives the run. The agent may start this and lyc-mode on its own.
 - **[how](./skills/how/SKILL.md)**: Explains how code works or behaves, read at the latest default branch or the deployed commit instead of a stale checkout, and writes briefs that ask another session for such facts. The agent uses it on its own.
+- **[benchmark-checklist](./skills/benchmark-checklist/SKILL.md)**: Vets a performance number before it is reported or acted on: the limiter, tuning, limits, errors, repeat runs, relevance, and whether the work happened. The agent uses it on its own.
 - **[setup-verify](./skills/setup-verify/SKILL.md)**: Build a repo's private verification pack and prove it by running `verify` once.
 
 ## Progress band (optional mod)
