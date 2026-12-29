@@ -38,10 +38,9 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 - Review → `no-comments` and `review`, their reviewers launched together (feature's Review step).
 - PR body → `pr` for its structure, then `technical-writing` for its prose. Commit messages and English docs → `technical-writing`.
 - Prose for the user, your reply included → `unslop`.
-- The user asks how something works → `how`; why it is this way → `why`; to catch up → `ketchup`; for plain words → `bro`.
+- The user asks how something works or behaves, or a brief asks another session for such facts → `how`; why it is this way → `why`; to catch up → `ketchup`; for plain words → `bro`.
 - `progress.sh open` printed `created` and at least one `other` line → `recall`.
 - A question that needs primary sources → `research`.
-- A read-only question about what a repo's code does, or a brief that asks another session for facts → `scout`.
 - The same correction a second time → `correct`. The user says "reflect" → `reflect`.
 - Writing or editing a skill, CLAUDE.md, or AGENTS.md → `writing-for-agents`.
 
