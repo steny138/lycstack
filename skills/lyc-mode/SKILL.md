@@ -1,6 +1,6 @@
 ---
 name: lyc-mode
-description: "Carry a code change from request to ready PR: consensus, build, review, verification, within the authority the user gave. Use when the user asks to change code, fix a bug, or carry a PR. A question about code stays outside it."
+description: "Carry a code change from request to ready PR: consensus, build, review, verification, within the authority the user gave. Use when the user asks to change code, fix a bug, or carry a PR. Also use it before acting on a vague request, where the user's words leave open which outcome they want (\"clean up old records\": hide, archive, or delete?). A question about code stays outside it."
 ---
 
 # lyc-mode
@@ -26,7 +26,7 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 
 ## Triggers
 
-- Request with a reading that would change scope, behavior, or architecture → `grill-with-docs`, before any code.
+- Request with a reading that would change scope, behavior, or architecture → `grill-with-docs`, before any code. Evidence that one reading is safer is your recommendation, not the user's answer: still ask.
 - Fuzzy or overloaded domain terms → `domain-modeling`.
 - Code → name the data shape before writing logic. A change that follows an interview (`grill-with-docs` ran), or that you expect to exceed about 50 changed lines outside tests → `architect`.
 - Behavior change or bug fix with a cheap local test path → `tdd`. Without one, commit the closest executable check, red, before the fix.
@@ -38,8 +38,9 @@ Entry is done when the progress file exists, is ignored by git, names the playbo
 - Review → `no-comments` and `review`, their reviewers launched together (feature's Review step).
 - PR body → `pr` for its structure, then `technical-writing` for its prose. Commit messages and English docs → `technical-writing`.
 - Prose for the user, your reply included → `unslop`.
-- The user asks how something works → `how`; why it is this way → `why`; to catch up → `ketchup`; for plain words → `bro`.
+- The user asks how something works or behaves, or a brief asks another session for such facts → `how`; why it is this way → `why`; to catch up → `ketchup`; for plain words → `bro`.
 - `progress.sh open` printed `created` and at least one `other` line → `recall`.
+- A performance number you measured or will report (benchmark, load test, speedup, regression) → `benchmark-checklist`.
 - A question that needs primary sources → `research`.
 - The same correction a second time → `correct`. The user says "reflect" → `reflect`.
 - Writing or editing a skill, CLAUDE.md, or AGENTS.md → `writing-for-agents`.

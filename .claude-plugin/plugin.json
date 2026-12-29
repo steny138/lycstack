@@ -1,11 +1,12 @@
 {
   "name": "lycstack",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Personal agent skills: lyc-mode, one entry that composes consensus, TDD, review, principles, and verification against real dev/qat environments.",
   "repository": "https://github.com/steny138/lycstack",
   "license": "MIT",
   "skills": [
     "./skills/architect",
+    "./skills/benchmark-checklist",
     "./skills/bro",
     "./skills/correct",
     "./skills/diagnosing-bugs",

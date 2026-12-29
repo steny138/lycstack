@@ -9,7 +9,7 @@ Two kinds of Claude Code plugin, each listed in `.claude-plugin/marketplace.json
 - The skills plugin at the repo root. Each skill lives at `skills/<name>/` and is listed in `.claude-plugin/plugin.json`; `agents/openai.yaml` beside a skill describes it for Codex. Its `hooks/hooks.json` adds a Stop hook that runs `skills/lyc-mode/scripts/progress.sh gate`.
 - Mods at `mods/<name>/`: hooks plugins that change Claude Code's interface. Each has its own `.claude-plugin/plugin.json` and is checked with `claude plugin validate mods/<name>` and `claude plugin test mods/<name>`.
 
-Skills compose by reading each other's files, as pstack does: `lyc-mode` is the router and names `../<name>/SKILL.md`; every skill except `lyc-mode` and `verify` sets `disable-model-invocation: true`, so the rest cost no context until read. A new skill joins the set by getting a trigger line in `skills/lyc-mode/SKILL.md`. Adapted work is credited in `THIRD_PARTY.md`.
+Skills compose by reading each other's files, as pstack does: `lyc-mode` is the router and names `../<name>/SKILL.md`; every skill except `lyc-mode`, `verify`, `how`, and `benchmark-checklist` sets `disable-model-invocation: true`, so the rest cost no context until read. A new skill joins the set by getting a trigger line in `skills/lyc-mode/SKILL.md`. Adapted work is credited in `THIRD_PARTY.md`.
 
 ## Referencing bundled files
 
@@ -28,7 +28,7 @@ Any change under `skills/`, `hooks/`, or the root `.claude-plugin/` bumps `versi
 `evals/` holds lyc-mode cases whose graders check tool calls and files, not prose. Before merging a change to how a skill behaves, run them on both the branch and `main`, and compare the scores:
 
 ```bash
-claude plugin eval . --scaffold --allow-tools Bash Write Edit --trust-plugin --no-publish
+bash scripts/eval.sh
 ```
 
-Each run spends your own Claude credit, so CI does not run them. `--case <glob>` picks cases and takes one value. A new behavior that lyc-mode must keep gets a case. Before you rely on a grader, run it against `main` or the old behavior and see it fail.
+Each run spends your own Claude credit, so CI does not run them. `scripts/eval.sh <case-glob> [options]` picks cases and passes options on; it runs them under neutral names, because an agent can see its case's folder name. Three runs can all agree by chance: rerun a surprising score with more runs before trusting it. A new behavior that lyc-mode must keep gets a case. Before you rely on a grader, run it against `main` or the old behavior and see it fail.

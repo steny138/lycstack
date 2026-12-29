@@ -16,6 +16,8 @@ Skills are then available as `lycstack:<skill>`, e.g. `/lycstack:lyc-mode`.
   Code changes come with a plain-language explanation and a check the reader can try. Complex flows include a before/after diagram.
   For a [read-only deployment inventory](skills/lyc-mode/deployment-status.md), ask which environments contain a change. The project supplies its own lookup in its private verification pack. Deployment history and the running version are reported separately.
 - **[verify](./skills/verify/SKILL.md)**: Prove a change works on the service's real dev or qat environment through a private per-project pack in `~/.config/lyc-env/`, leaving evidence that outlives the run. The agent may start this and lyc-mode on its own.
+- **[how](./skills/how/SKILL.md)**: Explains how code works or behaves, read at the latest default branch or the deployed commit instead of a stale checkout, and writes briefs that ask another session for such facts. The agent uses it on its own.
+- **[benchmark-checklist](./skills/benchmark-checklist/SKILL.md)**: Vets a performance number before it is reported or acted on: the limiter, tuning, limits, errors, repeat runs, relevance, and whether the work happened. The agent uses it on its own.
 - **[setup-verify](./skills/setup-verify/SKILL.md)**: Build a repo's private verification pack and prove it by running `verify` once.
 
 ## Progress band (optional mod)
@@ -37,7 +39,7 @@ lyc-mode reads these from `skills/<name>/SKILL.md`; each can also be run by hand
 - **Consensus and design**: [grill-with-docs](./skills/grill-with-docs/SKILL.md), [domain-modeling](./skills/domain-modeling/SKILL.md), [architect](./skills/architect/SKILL.md)
 - **Build and fix**: [tdd](./skills/tdd/SKILL.md), [diagnosing-bugs](./skills/diagnosing-bugs/SKILL.md)
 - **Review and ship**: [no-comments](./skills/no-comments/SKILL.md), [review](./skills/review/SKILL.md), [pr](./skills/pr/SKILL.md), [technical-writing](./skills/technical-writing/SKILL.md)
-- **Explain and report**: [unslop](./skills/unslop/SKILL.md), [ketchup](./skills/ketchup/SKILL.md), [bro](./skills/bro/SKILL.md), [how](./skills/how/SKILL.md), [why](./skills/why/SKILL.md), [research](./skills/research/SKILL.md)
+- **Explain and report**: [unslop](./skills/unslop/SKILL.md), [ketchup](./skills/ketchup/SKILL.md), [bro](./skills/bro/SKILL.md), [why](./skills/why/SKILL.md), [research](./skills/research/SKILL.md)
 - **Continuity and learning**: [recall](./skills/recall/SKILL.md), [correct](./skills/correct/SKILL.md), [reflect](./skills/reflect/SKILL.md), [writing-for-agents](./skills/writing-for-agents/SKILL.md)
 - **Principles**: `principle-*` (laziness-protocol, subtract-before-you-add, foundational-thinking, model-the-domain, attack-the-premise, fix-root-causes, prove-it-works, test-behavior-not-implementation, sequence-verifiable-units, guard-the-context-window, never-block-on-the-human, encode-lessons-in-structure)
 

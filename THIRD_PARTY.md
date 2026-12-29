@@ -41,7 +41,7 @@ SOFTWARE.
 ## pstack
 
 - Source: `cursor/plugins`, folder `pstack` 0.15.50 (commit `ee0b0d82edfc`, 2026-12-03).
-- Adapted into: lyc-mode's structure, triggers, `worker.md`, and playbooks (from `poteto-mode`), the twelve `principle-*` skills, `unslop`, `technical-writing`, `no-comments`, `architect`, `bro`, `ketchup`, `how`, `why`, `recall`, `correct`, `reflect`, and the `tdd` gates.
+- Adapted into: lyc-mode's structure, triggers, `worker.md`, and playbooks (from `poteto-mode`), the twelve `principle-*` skills, `unslop`, `technical-writing`, `no-comments`, `architect`, `bro`, `ketchup`, `how`, `why`, `recall`, `correct`, `reflect`, `benchmark-checklist`, and the `tdd` gates.
 
 ```
 MIT License
