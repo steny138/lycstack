@@ -8,13 +8,24 @@ const fill = (pattern: RegExp, value: string) => (text: string) => {
   return text.replace(pattern, value)
 }
 
-const STATUS_PLACEHOLDER = /^(### 1\. <Playbook step> )\(<([^>]*)>\)$/m
+const STATUS_PLACEHOLDER = /^(### 1\. Build )\(<([^>]*)>\)$/m
 
-const filled = [
+const opened = [
   fill(/^\*\*Workspace:\*\*.*$/m, '**Workspace:** /repo'),
   fill(/^\*\*Branch:\*\*.*$/m, '**Branch:** feat/x'),
-  fill(/^- <YYYY-MM-DD> <playbook> — .*$/m, '- 2026-12-08 feature — why'),
 ].reduce((text, step) => step(text), String(template))
+
+test('a freshly opened template has no title and no tasks to draw', async () => {
+  const p = parseProgress(opened)
+  expect(p.workspace).toBe('/repo')
+  expect(p.title).toBe('')
+  expect(p.tasks).toEqual([])
+})
+
+const filled = [
+  fill(/^- <YYYY-MM-DD> <playbook> — .*$/m, '- 2026-12-08 feature — why'),
+  fill(/^(### 1\. )<Playbook step>/m, '$1Build'),
+].reduce((text, step) => step(text), opened)
 
 test('the template fields the agent fills are the ones the parser binds to', async () => {
   const p = parseProgress(filled)
