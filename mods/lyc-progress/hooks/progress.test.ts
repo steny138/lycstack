@@ -108,9 +108,9 @@ test('the current task is the last one in progress or blocked, even with later t
   expect(currentIndex(stale)).toBe(3)
 })
 
-test('the template placeholder heading and an unknown status read as pending', async () => {
+test('the template placeholder heading is not a task, and an unknown status reads as pending', async () => {
   const p = parseProgress('### 1. <Playbook step or task> (<pending | in-progress | done | blocked | n/a: reason>)\n\n### 2. Ship (later)\n')
-  expect(p.tasks.map(t => t.status)).toEqual(['pending', 'pending'])
+  expect(p.tasks).toEqual([{ title: 'Ship', status: 'pending' }])
 })
 
 test('a file with no tasks is running, not completed', async () => {
