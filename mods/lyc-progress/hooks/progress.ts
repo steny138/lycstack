@@ -54,13 +54,17 @@ const latestPlaybook = (text: string): string | null => {
 }
 
 export const parseProgress = (text: string): Progress => {
-  const tasks: Task[] = [...text.matchAll(TASK_HEADING)].flatMap(match => parseTask(match.groups?.rest ?? '') ?? [])
+  const tasks: Task[] = [...text.matchAll(TASK_HEADING)].flatMap(match => {
+    const task = parseTask(match.groups?.rest ?? '')
+    return task === null || isTemplatePlaceholder(task.title) ? [] : [task]
+  })
+  const title = /^# (.+)$/m.exec(text)?.[1]?.trim() ?? ''
   const status: ProgressStatus =
     tasks.length > 0 && tasks.every(isFinished) ? 'completed' : tasks.some(task => task.status === 'blocked') ? 'blocked' : 'running'
   const branch = field(text, 'Branch')
 
   return {
-    title: /^# (.+)$/m.exec(text)?.[1]?.trim() ?? '',
+    title: isTemplatePlaceholder(title) ? '' : title,
     playbook: latestPlaybook(text),
     workspace: field(text, 'Workspace'),
     branch: branch === 'none' ? DETACHED : branch,
